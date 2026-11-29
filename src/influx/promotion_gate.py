@@ -6,7 +6,14 @@ script can consume:
 
 * **Hard fail** on any ``unexpected_failure`` run in the recent
   window — write-time data integrity, scorer execution failures,
-  stall ratchets, etc.  These are always actionable regressions.
+  fetch / ingestion stall ratchets, etc.  These are always actionable
+  regressions.
+* **Tolerate** ``filter_stall`` (#326).  The ledger still grades it
+  ``unexpected_failure``, but a narrow profile rejecting every candidate
+  on a day its sources publish little is the filter working as
+  configured, so the gate counts such runs in a bucket of their own:
+  not a hard fail, and not part of the lossy ratio.  A run that stalled
+  *and* carries another reason is graded on that other reason.
 * **Soft fail** when the ratio of ``expected_lossy`` runs in the
   window exceeds a configured threshold — tolerated upstream noise
   is fine in small doses but becomes a quality signal if it
@@ -33,6 +40,9 @@ __all__ = [
     "evaluate_promotion_gate",
     "format_gate_summary",
 ]
+
+_LEDGER_SEVERITIES = ("success", "expected_lossy", "unexpected_failure")
+_FILTER_STALL = "filter_stall"
 
 
 @dataclass(frozen=True, slots=True)
@@ -107,8 +117,11 @@ class PromotionGateResult:
         How many scheduled completed runs the gate actually
         inspected (clamped to ``config.window_runs``).
     severity_counts:
-        ``{"success": N, "expected_lossy": N, "unexpected_failure": N}``
-        — exhaustive bucket counts for the inspected runs.
+        ``{"success": N, "expected_lossy": N, "filter_stall": N,
+        "unexpected_failure": N}`` — exhaustive bucket counts for the
+        inspected runs, as the gate grades them.  ``filter_stall`` holds
+        the runs whose only reason is ``filter_stall`` (tolerated, #326);
+        the ledger records those as ``unexpected_failure``.
     expected_lossy_ratio:
         ``expected_lossy_count / runs_evaluated`` — ``0.0`` when
         ``runs_evaluated == 0``.
@@ -132,6 +145,27 @@ class PromotionGateResult:
     top_drivers: dict[str, dict[str, int]] = field(default_factory=dict)
 
 
+def _gate_bucket(entry: dict[str, Any]) -> str:
+    """Grade one ledger entry the way the gate counts it.
+
+    Prefers the persisted ``degradation_severity`` (issue #164) and
+    recomputes from the reason list for entries written before it.
+    A ``filter_stall`` is then set aside (#326): the run is graded on
+    its remaining reasons, and lands in the ``filter_stall`` bucket
+    when there are none.
+    """
+    reasons = [r for r in (entry.get("degraded_reasons") or []) if isinstance(r, str)]
+    severity = entry.get("degradation_severity")
+    if severity not in _LEDGER_SEVERITIES:
+        severity = classify_degradation_severity(reasons)
+    if severity != "unexpected_failure" or _FILTER_STALL not in reasons:
+        return str(severity)
+    remaining = classify_degradation_severity(
+        [r for r in reasons if r != _FILTER_STALL]
+    )
+    return _FILTER_STALL if remaining == "success" else remaining
+
+
 def evaluate_promotion_gate(
     entries: list[dict[str, Any]],
     config: PromotionGateConfig | None = None,
@@ -153,6 +187,7 @@ def evaluate_promotion_gate(
     severity_counts = {
         "success": 0,
         "expected_lossy": 0,
+        _FILTER_STALL: 0,
         "unexpected_failure": 0,
     }
     inspected: list[dict[str, Any]] = []
@@ -168,18 +203,7 @@ def evaluate_promotion_gate(
         if entry.get("kind") != "scheduled":
             continue
         inspected.append(entry)
-        # Prefer the persisted severity field (issue #164); fall
-        # back to recomputing from the reason list for entries
-        # written before #164 landed.
-        severity = entry.get("degradation_severity")
-        if severity not in severity_counts:
-            severity = classify_degradation_severity(
-                [
-                    str(r)
-                    for r in (entry.get("degraded_reasons") or [])
-                    if isinstance(r, str)
-                ]
-            )
+        severity = _gate_bucket(entry)
         severity_counts[severity] += 1
         if severity == "unexpected_failure":
             unexpected.append(entry)
@@ -268,6 +292,7 @@ def format_gate_summary(
         "  severity_counts : "
         f"success={counts.get('success', 0)} "
         f"expected_lossy={counts.get('expected_lossy', 0)} "
+        f"filter_stall={counts.get(_FILTER_STALL, 0)} "
         f"unexpected_failure={counts.get('unexpected_failure', 0)}"
     )
     lines.append(

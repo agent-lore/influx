@@ -124,6 +124,29 @@ class TestCmdPromotionGate:
         # has a direct drill-in target.
         assert "run_id=bad" in out
 
+    def test_filter_stall_runs_return_zero(self, tmp_path: Path, capsys: Any) -> None:
+        entries = [
+            _scheduled_entry(
+                f"stall-{i}",
+                severity="unexpected_failure",
+                reasons=["filter_stall"],
+            )
+            for i in range(3)
+        ] + [_scheduled_entry(f"ok-{i}") for i in range(5)]
+        state = _write_ledger(tmp_path, entries)
+        env = {"INFLUX_STATE_PATH": str(state)}
+
+        with (
+            patch.object(_DIAGNOSE, "_load_env", return_value=env),
+            patch.object(_DIAGNOSE, "_ensure_project_runtime_or_reexec"),
+        ):
+            rc = _DIAGNOSE.cmd_promotion_gate(_args())
+
+        assert rc == 0
+        out = capsys.readouterr().out
+        assert "Promotion gate: PASS" in out
+        assert "filter_stall=3" in out
+
     def test_lossy_above_ratio_returns_one(self, tmp_path: Path, capsys: Any) -> None:
         # 7 lossy + 3 success = 0.7 ratio; threshold default is 0.5.
         entries = [

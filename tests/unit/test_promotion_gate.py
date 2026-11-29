@@ -368,3 +368,144 @@ class TestFormatGateSummary:
         assert "FAIL" in text
         assert "insufficient_runs" in text
         assert "runs_evaluated  : 0" in text
+
+
+# ── filter_stall is tolerated by the gate (issue #326) ────────────────
+
+
+def _stall(run_id: str, *extra_reasons: str) -> dict[str, Any]:
+    """A ledger entry as written for a ``filter_stall`` run.
+
+    The ledger still records ``unexpected_failure`` for it; only the
+    gate reads it differently.
+    """
+    return _entry(
+        run_id=run_id,
+        severity="unexpected_failure",
+        reasons=[*extra_reasons, "filter_stall"],
+    )
+
+
+class TestFilterStallIsTolerated:
+    """``filter_stall`` alone never fails the gate."""
+
+    def test_filter_stall_only_runs_do_not_fail_the_gate(self) -> None:
+        entries = [_stall(f"stall-{i}") for i in range(8)] + [
+            _entry(run_id=f"ok-{i}") for i in range(12)
+        ]
+
+        result = evaluate_promotion_gate(entries, PromotionGateConfig())
+
+        assert result.passed is True
+        assert result.reason == "ok"
+        assert result.unexpected_failure_runs == []
+
+    def test_filter_stall_runs_get_their_own_count(self) -> None:
+        entries = [_stall(f"stall-{i}") for i in range(3)] + [
+            _entry(run_id=f"ok-{i}") for i in range(4)
+        ]
+
+        result = evaluate_promotion_gate(entries, PromotionGateConfig())
+
+        assert result.severity_counts == {
+            "success": 4,
+            "expected_lossy": 0,
+            "filter_stall": 3,
+            "unexpected_failure": 0,
+        }
+
+    def test_filter_stall_runs_do_not_count_toward_the_lossy_ratio(self) -> None:
+        # A quiet weekend: most of the window stalled, nothing was lossy.
+        entries = [_stall(f"stall-{i}") for i in range(13)] + [
+            _entry(run_id=f"ok-{i}") for i in range(7)
+        ]
+
+        result = evaluate_promotion_gate(entries, PromotionGateConfig())
+
+        assert result.expected_lossy_ratio == 0.0
+        assert result.passed is True
+
+    def test_filter_stall_beside_a_lossy_reason_counts_as_lossy(self) -> None:
+        entries = [_stall(f"both-{i}", "source_acquisition") for i in range(3)] + [
+            _entry(run_id=f"ok-{i}") for i in range(2)
+        ]
+
+        result = evaluate_promotion_gate(entries, PromotionGateConfig())
+
+        assert result.severity_counts["expected_lossy"] == 3
+        assert result.severity_counts["filter_stall"] == 0
+        assert result.reason == "expected_lossy_above_threshold"
+
+    def test_filter_stall_beside_another_unexpected_reason_still_fails(self) -> None:
+        entries = [_stall("bad", "invalid_note_state")] + [
+            _entry(run_id=f"ok-{i}") for i in range(6)
+        ]
+
+        result = evaluate_promotion_gate(entries, PromotionGateConfig())
+
+        assert result.reason == "unexpected_failure_present"
+        assert [r["run_id"] for r in result.unexpected_failure_runs] == ["bad"]
+
+    @pytest.mark.parametrize(
+        "reason",
+        [
+            "filter_error",
+            "fetch_stall",
+            "ingestion_stall",
+            "invalid_url_stall",
+            "dedup_cache_lookup",
+        ],
+    )
+    def test_other_unexpected_reasons_still_fail(self, reason: str) -> None:
+        entries = [
+            _entry(run_id="bad", severity="unexpected_failure", reasons=[reason])
+        ] + [_entry(run_id=f"ok-{i}") for i in range(6)]
+
+        result = evaluate_promotion_gate(entries, PromotionGateConfig())
+
+        assert result.reason == "unexpected_failure_present"
+
+    def test_legacy_filter_stall_entry_without_severity_is_tolerated(self) -> None:
+        legacy = {
+            "run_id": "legacy",
+            "profile": "alpha",
+            "kind": "scheduled",
+            "status": "completed",
+            "degraded_reasons": ["filter_stall"],
+        }
+        entries = [legacy] + [_entry(run_id=f"ok-{i}") for i in range(5)]
+
+        result = evaluate_promotion_gate(entries, PromotionGateConfig())
+
+        assert result.passed is True
+        assert result.severity_counts["filter_stall"] == 1
+
+    def test_unrecognised_persisted_severity_is_regraded_from_reasons(self) -> None:
+        odd = _entry(run_id="odd", severity="not_applicable", reasons=["filter_stall"])
+        entries = [odd] + [_entry(run_id=f"ok-{i}") for i in range(5)]
+
+        result = evaluate_promotion_gate(entries, PromotionGateConfig())
+
+        assert result.severity_counts["filter_stall"] == 1
+        assert result.passed is True
+
+    def test_a_window_of_nothing_but_filter_stall_passes(self) -> None:
+        # Deliberate (#326): the gate does not escalate a stall streak, so
+        # it cannot see a filter that rejects everything on every profile.
+        entries = [_stall(f"stall-{i}") for i in range(20)]
+
+        result = evaluate_promotion_gate(entries, PromotionGateConfig())
+
+        assert result.passed is True
+        assert result.severity_counts["filter_stall"] == 20
+
+    def test_summary_shows_the_filter_stall_count(self) -> None:
+        entries = [_stall(f"stall-{i}") for i in range(2)] + [
+            _entry(run_id=f"ok-{i}") for i in range(5)
+        ]
+        result = evaluate_promotion_gate(entries, PromotionGateConfig())
+
+        text = format_gate_summary(result, PromotionGateConfig())
+
+        assert "PASS" in text
+        assert "filter_stall=2" in text
