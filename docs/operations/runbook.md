@@ -106,7 +106,11 @@ Three quick signals, all read-only:
     changes.  Do **not** investigate profile description, filter
     prompt, or `min_score_in_results` — those are the `filter_stall`
     signals; this one is purely about filter execution.  Mutually
-    exclusive with `filter_stall`.
+    exclusive with `filter_stall`.  The `filter slot HTTP <code> …`
+    WARNING carries the provider's response body (first 500 chars), so
+    read that first.  One 400 is retried like a 429 / 5xx: the provider's
+    intermittent `Invalid prompt: your prompt was flagged …` rejection,
+    which passes when the same batch is re-sent (#325).
   - `source_cooldown_skip` (issue #146) — an arXiv fetch was skipped
     on purpose after repeated 429 bursts.  Distinct from
     `source_acquisition` (tried and failed); see

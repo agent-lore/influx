@@ -35,7 +35,11 @@ from influx.config import AppConfig, ModelSlotConfig, ProviderConfig
 from influx.enrich import render_tier1_prompt, render_tier3_prompt
 from influx.errors import NetworkError
 from influx.feedback import format_negative_examples
-from influx.filter import render_filter_user_message, retry_delay_seconds
+from influx.filter import (
+    is_transient_prompt_rejection,
+    render_filter_user_message,
+    retry_delay_seconds,
+)
 from influx.http_client import FetchResult, guarded_post_json_fetch
 from influx.llm_request import (
     JsonContentError,
@@ -225,14 +229,15 @@ class Runner:
     def run_one(self, eval_slot: str, case_id: str, prompt: str) -> CaseResult:
         """Send one case, retrying exactly as the production caller would.
 
-        The filter scorer retries network errors, 429 / 5xx, malformed JSON
-        *and* schema-validation failures (other 4xx are fatal); the Tier-1 /
-        Tier-3 caller retries network errors, any HTTP error and malformed
-        JSON but not validation failures.  Latency, tokens and cost are
-        summed over every attempt so a model that needs a retry is charged
-        for it, and only the final outcome is cached — a cached run that
-        ended in a retryable failure before its attempts were used up is
-        continued live rather than replayed.
+        The filter scorer retries network errors, 429 / 5xx, the transient
+        "prompt was flagged" 400, malformed JSON *and* schema-validation
+        failures (other 4xx are fatal); the Tier-1 / Tier-3 caller retries
+        network errors, any HTTP error and malformed JSON but not validation
+        failures.  Latency, tokens and cost are summed over every attempt so
+        a model that needs a retry is charged for it, and only the final
+        outcome is cached — a cached run that ended in a retryable failure
+        before its attempts were used up is continued live rather than
+        replayed.
         """
         slot, provider = self._slot_and_provider(eval_slot)
         _slot_name, schema = _SLOT_BINDINGS[eval_slot]
@@ -253,7 +258,9 @@ class Runner:
             outcome = _evaluate(attempts, schema) if attempts else None
             if outcome is not None and (
                 outcome.error is None
-                or not policy.retries(outcome.error, outcome.status)
+                or not policy.retries(
+                    outcome.error, outcome.status, attempts[-1].get("body") or ""
+                )
                 or len(attempts) >= max_attempts
             ):
                 break
@@ -261,7 +268,8 @@ class Runner:
             backoff = 0.0
             if outcome is not None and policy.backoff:
                 # Wait exactly as the production filter scorer would before
-                # retrying a 429 (Retry-After), 5xx or network failure.
+                # retrying a 429 (Retry-After), 5xx, flagged-prompt 400 or
+                # network failure.
                 delay = retry_delay_seconds(
                     status=outcome.status,
                     headers=attempts[-1].get("headers") or {},
@@ -355,12 +363,15 @@ class RetryPolicy:
     parse: bool = True
     validate: bool = False
     http_4xx: bool = False  # 429 and 5xx are always retried
+    prompt_rejection: bool = False
+    """Retry the provider's intermittent "prompt was flagged" HTTP 400 even
+    when other 4xx are fatal, as the production filter scorer does (#325)."""
     backoff: bool = False
     """Wait (Retry-After / exponential) before retrying 429, 5xx and network
     failures, as the production filter scorer does.  The Tier-1 / Tier-3
     caller retries immediately, so its slots leave this off."""
 
-    def retries(self, error: str, status: int | None) -> bool:
+    def retries(self, error: str, status: int | None, body: str = "") -> bool:
         if error == "network":
             return self.network
         if error == "parse":
@@ -372,6 +383,8 @@ class RetryPolicy:
                 return self.network
             if status == 429 or status >= 500:
                 return True
+            if self.prompt_rejection and is_transient_prompt_rejection(status, body):
+                return True
             return self.http_4xx
         return False
 
@@ -379,7 +392,13 @@ class RetryPolicy:
 # Mirrors ``influx.filter._call_filter_model_with_retry`` and
 # ``influx.enrich._call_json_model`` respectively.
 _RETRY_POLICIES: dict[str, RetryPolicy] = {
-    "filter": RetryPolicy(parse=True, validate=True, http_4xx=False, backoff=True),
+    "filter": RetryPolicy(
+        parse=True,
+        validate=True,
+        http_4xx=False,
+        prompt_rejection=True,
+        backoff=True,
+    ),
     "tier1": RetryPolicy(parse=True, validate=False, http_4xx=True),
     "tier3": RetryPolicy(parse=True, validate=False, http_4xx=True),
 }

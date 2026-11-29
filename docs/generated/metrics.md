@@ -79,7 +79,7 @@
       "tests/test_quality.py"
     ]
   },
-  "source_hash": "a352b668488ea0fa96c5b2c4c4d274eb9553449cb5040c0acbe34b2c5931909a",
+  "source_hash": "e1560dbe96fa7264d6aa51e92a10f1de3bfd6d410744c2e027b0277eea9c2554",
   "tools": {
     "grimp": "3.14",
     "networkx": "3.6.1"
@@ -165,7 +165,7 @@ in the same PR. Lower thresholds when that protects useful improvements.
 | unchanged | function_length | influx.enrich._call_json_model | 111 | 111 | review | — |
 | unchanged | function_length | influx.extraction.html.extract_html | 94 | 94 | review | — |
 | unchanged | function_length | influx.filter.Filter.score | 77 | 77 | review | — |
-| unchanged | function_length | influx.filter._call_filter_model_with_retry | 110 | 110 | review | — |
+| unchanged | function_length | influx.filter._call_filter_model_with_retry | 102 | 102 | review | — |
 | unchanged | function_length | influx.http_api.post_backfills | 158 | 158 | review | — |
 | unchanged | function_length | influx.http_api.post_runs | 112 | 112 | review | — |
 | unchanged | function_length | influx.http_client.guarded_fetch | 125 | 125 | review | — |
@@ -268,7 +268,7 @@ Instability I = fan-out / (fan-in + fan-out): 0 = stable (many dependents),
 | Enrich | 2 | 1005 | 808 | 2 | 5 | 0.71 | 22 (`influx.cascade.Cascade.enrich`) | 2 |
 | Entrypoint | 2 | 561 | 443 | 0 | 5 | 1.00 | 14 (`influx.main._cmd_backfill`) | 2 |
 | Feedback | 3 | 602 | 477 | 1 | 4 | 0.80 | 17 (`influx.run_dedup.dedup_scored_candidates`) | 1 |
-| Filter | 1 | 506 | 427 | 3 | 4 | 0.57 | 10 (`influx.filter.Filter.score`) | 0 |
+| Filter | 1 | 545 | 460 | 3 | 4 | 0.57 | 10 (`influx.filter.Filter.score`) | 0 |
 | HttpApi | 3 | 1141 | 918 | 2 | 8 | 0.80 | 15 (`influx.http_api.post_backfills`) | 3 |
 | LithosBridge | 9 | 4567 | 3644 | 6 | 3 | 0.33 | 17 (`influx.notes.merge_tags`) | 3 |
 | Notifications | 1 | 581 | 509 | 2 | 2 | 0.50 | 13 (`influx.notifications.dispatch_notifications`) | 2 |
@@ -281,7 +281,7 @@ Instability I = fan-out / (fan-in + fan-out): 0 = stable (many dependents),
 
 ## Size
 
-- Modules: **62**, lines: **29388**, SLOC: **23090**
+- Modules: **62**, lines: **29427**, SLOC: **23123**
 - Largest module: `influx.lithos_client` (1890 lines)
 - Modules over 800 lines: **9**
   - `influx.config`
@@ -296,7 +296,7 @@ Instability I = fan-out / (fan-in + fan-out): 0 = stable (many dependents),
 
 ## Complexity
 
-- Functions: **735**, cyclomatic > 10: **43**
+- Functions: **738**, cyclomatic > 10: **43**
 - Cyclomatic distribution: median **3**, p90 **9**, max **32**
 - Function length (lines): median 17, p90 66, max 377 (`influx.sources.rss.build_rss_note_item`); over 75: **57**
 
@@ -362,4 +362,4 @@ Private-name reaches across module seams. Both counts can be pinned as
 ## Domain & tests
 
 - Domain models: **20** (6 associations, 0 without docstrings)
-- Test-to-source line ratio: **2.55** (75041 test lines / 29388 source lines)
+- Test-to-source line ratio: **2.56** (75348 test lines / 29427 source lines)
