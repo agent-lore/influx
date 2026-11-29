@@ -217,3 +217,70 @@ class TestIsTransientPromptRejection:
 
     def test_false_when_the_status_is_not_400(self) -> None:
         assert not is_transient_prompt_rejection(403, json.dumps(_FLAGGED_BODY))
+
+    def test_true_when_the_provider_text_is_under_metadata_raw(self) -> None:
+        body = json.dumps(
+            {
+                "error": {
+                    "message": "Provider returned error",
+                    "code": 400,
+                    "metadata": {"raw": _FLAGGED_MESSAGE, "provider_name": "OpenAI"},
+                }
+            }
+        )
+
+        assert is_transient_prompt_rejection(400, body)
+
+    @pytest.mark.parametrize(
+        "raw",
+        [
+            pytest.param(
+                json.dumps({"error": {"message": _FLAGGED_MESSAGE}}), id="json-string"
+            ),
+            pytest.param({"error": {"message": _FLAGGED_MESSAGE}}, id="object"),
+        ],
+    )
+    def test_true_when_metadata_raw_holds_the_upstream_error(self, raw: Any) -> None:
+        body = json.dumps(
+            {"error": {"message": "Provider returned error", "metadata": {"raw": raw}}}
+        )
+
+        assert is_transient_prompt_rejection(400, body)
+
+    def test_false_when_the_phrase_is_only_echoed_outside_the_error_text(self) -> None:
+        body = json.dumps(
+            {
+                "error": {
+                    "message": "Unsupported parameter: 'reasoning_effort'",
+                    "code": 400,
+                    "metadata": {"echoed_input": _FLAGGED_MESSAGE},
+                },
+                "request": {"prompt": _FLAGGED_MESSAGE},
+            }
+        )
+
+        assert not is_transient_prompt_rejection(400, body)
+
+    @pytest.mark.parametrize(
+        "body",
+        [
+            pytest.param(f"<html>{_FLAGGED_MESSAGE}</html>", id="not-json"),
+            pytest.param(json.dumps([_FLAGGED_MESSAGE]), id="json-array"),
+            pytest.param(json.dumps({"error": _FLAGGED_MESSAGE}), id="error-is-string"),
+            pytest.param(
+                json.dumps({"error": {"message": {"text": _FLAGGED_MESSAGE}}}),
+                id="message-is-object",
+            ),
+            pytest.param(
+                json.dumps({"error": {"message": "x", "metadata": _FLAGGED_MESSAGE}}),
+                id="metadata-is-string",
+            ),
+            pytest.param("", id="empty"),
+            pytest.param("[" * 100_000, id="too-deeply-nested"),
+            pytest.param(json.dumps({"error": None}), id="error-is-null"),
+        ],
+    )
+    def test_false_when_the_body_is_not_the_provider_error_shape(
+        self, body: str
+    ) -> None:
+        assert not is_transient_prompt_rejection(400, body)

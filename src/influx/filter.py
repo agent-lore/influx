@@ -173,9 +173,36 @@ def is_transient_prompt_rejection(status: int, body: str) -> bool:
     OpenAI's reasoning models sometimes answer an ordinary batch with HTTP
     400 "Invalid prompt: your prompt was flagged as potentially violating
     our usage policy"; the identical request succeeds when re-sent (#325).
-    Public so the eval harness retries exactly as production does.
+    Only the provider's own error text is matched, so another 400 whose
+    body merely echoes the phrase stays fatal.  Public so the eval harness
+    retries exactly as production does.
     """
-    return status == 400 and _PROMPT_REJECTION_MARKER in body.lower()
+    if status != 400:
+        return False
+    return any(
+        _PROMPT_REJECTION_MARKER in text.lower() for text in _provider_error_texts(body)
+    )
+
+
+def _provider_error_texts(body: str) -> list[str]:
+    """Return the provider's error text from a JSON error body.
+
+    OpenRouter carries the upstream text in ``error.message`` or, when it
+    wraps the provider's reply, in ``error.metadata.raw`` (a string or the
+    parsed upstream error).  Anything that is not that shape yields nothing.
+    """
+    try:
+        payload = json.loads(body)
+    except (ValueError, RecursionError):
+        return []
+    error = payload.get("error") if isinstance(payload, dict) else None
+    if not isinstance(error, dict):
+        return []
+    metadata = error.get("metadata")
+    raw = metadata.get("raw") if isinstance(metadata, dict) else None
+    if isinstance(raw, dict):
+        raw = json.dumps(raw)
+    return [text for text in (error.get("message"), raw) if isinstance(text, str)]
 
 
 def _is_retryable_http_failure(status: int, body: str) -> bool:

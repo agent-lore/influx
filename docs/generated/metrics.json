@@ -140,7 +140,7 @@
         "qualname": "influx.inbox.InboxTick.execute"
       }
     ],
-    "total_functions": 736
+    "total_functions": 737
   },
   "components": {
     "Common": {
@@ -1660,6 +1660,15 @@
         "src/influx/filter.py"
       ]
     },
+    "influx.filter._provider_error_texts": {
+      "complexity": 8,
+      "length": 19,
+      "module": "influx.filter",
+      "path": "src/influx/filter.py",
+      "paths": [
+        "src/influx/filter.py"
+      ]
+    },
     "influx.filter._sleep": {
       "complexity": 1,
       "length": 3,
@@ -1670,8 +1679,8 @@
       ]
     },
     "influx.filter.is_transient_prompt_rejection": {
-      "complexity": 2,
-      "length": 9,
+      "complexity": 3,
+      "length": 15,
       "module": "influx.filter",
       "path": "src/influx/filter.py",
       "paths": [
@@ -7892,7 +7901,7 @@
         "tests/test_quality.py"
       ]
     },
-    "source_hash": "e9958781ae40e21505bab98770a71db69133ea7837945291355821333605ec5f",
+    "source_hash": "47125a1e87b1cfa1668363ce6adacb07080f945b2c4f33813954e6e1b4c829d9",
     "tools": {
       "grimp": "3.14",
       "networkx": "3.6.1"
@@ -8045,11 +8054,11 @@
     },
     "influx.filter": {
       "component": "Filter",
-      "functions": 15,
-      "lines": 518,
+      "functions": 16,
+      "lines": 545,
       "max_complexity": 10,
       "path": "src/influx/filter.py",
-      "sloc": 436
+      "sloc": 460
     },
     "influx.http_api": {
       "component": "HttpApi",
@@ -8544,13 +8553,13 @@
       },
       "Filter": {
         "classes": 2,
-        "functions": 15,
+        "functions": 16,
         "largest_module": "influx.filter",
-        "largest_module_lines": 518,
-        "lines": 518,
+        "largest_module_lines": 545,
+        "lines": 545,
         "modules": 1,
         "public_symbols": 6,
-        "sloc": 436
+        "sloc": 460
       },
       "HttpApi": {
         "classes": 4,
@@ -8656,13 +8665,13 @@
       "influx.sources.rss",
       "influx.telemetry"
     ],
-    "total_lines": 29375,
+    "total_lines": 29402,
     "total_modules": 62,
-    "total_sloc": 23075
+    "total_sloc": 23099
   },
   "tests": {
     "ratio": 2.56,
-    "src_lines": 29375,
-    "test_lines": 75117
+    "src_lines": 29402,
+    "test_lines": 75184
   }
 }
