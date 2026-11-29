@@ -140,7 +140,7 @@
         "qualname": "influx.inbox.InboxTick.execute"
       }
     ],
-    "total_functions": 734
+    "total_functions": 736
   },
   "components": {
     "Common": {
@@ -1616,8 +1616,8 @@
       ]
     },
     "influx.filter._call_filter_model_with_retry": {
-      "complexity": 10,
-      "length": 110,
+      "complexity": 9,
+      "length": 102,
       "module": "influx.filter",
       "path": "src/influx/filter.py",
       "paths": [
@@ -1642,6 +1642,15 @@
         "src/influx/filter.py"
       ]
     },
+    "influx.filter._is_retryable_http_failure": {
+      "complexity": 3,
+      "length": 3,
+      "module": "influx.filter",
+      "path": "src/influx/filter.py",
+      "paths": [
+        "src/influx/filter.py"
+      ]
+    },
     "influx.filter._parse_retry_after_seconds": {
       "complexity": 6,
       "length": 18,
@@ -1654,6 +1663,15 @@
     "influx.filter._sleep": {
       "complexity": 1,
       "length": 3,
+      "module": "influx.filter",
+      "path": "src/influx/filter.py",
+      "paths": [
+        "src/influx/filter.py"
+      ]
+    },
+    "influx.filter.is_transient_prompt_rejection": {
+      "complexity": 2,
+      "length": 9,
       "module": "influx.filter",
       "path": "src/influx/filter.py",
       "paths": [
@@ -1689,7 +1707,7 @@
     },
     "influx.filter.retry_delay_seconds": {
       "complexity": 2,
-      "length": 17,
+      "length": 18,
       "module": "influx.filter",
       "path": "src/influx/filter.py",
       "paths": [
@@ -7874,7 +7892,7 @@
         "tests/test_quality.py"
       ]
     },
-    "source_hash": "02636ddde12cb9e43da2cdb166568857d1bbf77357c8f82d4f9fd1250235e420",
+    "source_hash": "e9958781ae40e21505bab98770a71db69133ea7837945291355821333605ec5f",
     "tools": {
       "grimp": "3.14",
       "networkx": "3.6.1"
@@ -8027,11 +8045,11 @@
     },
     "influx.filter": {
       "component": "Filter",
-      "functions": 13,
-      "lines": 506,
+      "functions": 15,
+      "lines": 518,
       "max_complexity": 10,
       "path": "src/influx/filter.py",
-      "sloc": 427
+      "sloc": 436
     },
     "influx.http_api": {
       "component": "HttpApi",
@@ -8526,13 +8544,13 @@
       },
       "Filter": {
         "classes": 2,
-        "functions": 13,
+        "functions": 15,
         "largest_module": "influx.filter",
-        "largest_module_lines": 506,
-        "lines": 506,
+        "largest_module_lines": 518,
+        "lines": 518,
         "modules": 1,
-        "public_symbols": 5,
-        "sloc": 427
+        "public_symbols": 6,
+        "sloc": 436
       },
       "HttpApi": {
         "classes": 4,
@@ -8638,13 +8656,13 @@
       "influx.sources.rss",
       "influx.telemetry"
     ],
-    "total_lines": 29363,
+    "total_lines": 29375,
     "total_modules": 62,
-    "total_sloc": 23066
+    "total_sloc": 23075
   },
   "tests": {
-    "ratio": 2.55,
-    "src_lines": 29363,
-    "test_lines": 74877
+    "ratio": 2.56,
+    "src_lines": 29375,
+    "test_lines": 75117
   }
 }

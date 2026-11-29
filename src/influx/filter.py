@@ -62,6 +62,7 @@ __all__ = [
     "BatchScorer",
     "Filter",
     "FilterScorerError",
+    "is_transient_prompt_rejection",
     "make_default_batch_scorer",
     "render_filter_user_message",
     "retry_delay_seconds",
@@ -94,6 +95,8 @@ class FilterScorerError(RuntimeError):
 _log = logging.getLogger(__name__)
 
 _RETRY_AFTER_MAX_SECONDS = 300.0
+_PROMPT_REJECTION_MARKER = "flagged as potentially violating"
+_ERROR_BODY_LOG_CHARS = 500
 
 
 def _sleep(seconds: float) -> None:
@@ -154,13 +157,30 @@ def retry_delay_seconds(
     """Seconds the filter scorer waits before retrying *attempt* (0-based).
 
     A 429 honours ``Retry-After`` (seconds or HTTP-date, capped) and falls
-    back to exponential backoff; 5xx and network failures (``status`` is
-    ``None``) back off exponentially from ``resilience.backoff_base_seconds``.
+    back to exponential backoff; 5xx, the transient prompt rejection and
+    network failures (``status`` is ``None``) back off exponentially from
+    ``resilience.backoff_base_seconds``.
     Public so the eval harness waits exactly as production does.
     """
     if status == 429:
         return _filter_429_delay(headers, config, attempt)
     return float(config.resilience.backoff_base_seconds * (2**attempt))
+
+
+def is_transient_prompt_rejection(status: int, body: str) -> bool:
+    """Whether an HTTP failure is the provider's intermittent prompt rejection.
+
+    OpenAI's reasoning models sometimes answer an ordinary batch with HTTP
+    400 "Invalid prompt: your prompt was flagged as potentially violating
+    our usage policy"; the identical request succeeds when re-sent (#325).
+    Public so the eval harness retries exactly as production does.
+    """
+    return status == 400 and _PROMPT_REJECTION_MARKER in body.lower()
+
+
+def _is_retryable_http_failure(status: int, body: str) -> bool:
+    """429, 5xx and the transient prompt rejection are retried; other 4xx are not."""
+    return status == 429 or status >= 500 or is_transient_prompt_rejection(status, body)
 
 
 def _call_filter_model_with_retry(
@@ -203,48 +223,40 @@ def _call_filter_model_with_retry(
             _sleep(delay)
             continue
 
-        if result.status_code == 429:
-            last_error = FilterScorerError("filter slot HTTP 429")
-            if attempt + 1 >= attempts:
+        if result.status_code >= 400:
+            status = result.status_code
+            error_body = result.body.decode("utf-8", errors="replace")
+            excerpt = " ".join(error_body.split())[:_ERROR_BODY_LOG_CHARS]
+            last_error = FilterScorerError(f"filter slot HTTP {status}")
+            retryable = _is_retryable_http_failure(status, error_body)
+            if not retryable or attempt + 1 >= attempts:
+                _log.warning(
+                    "filter slot HTTP %d for profile %r on attempt %d/%d; "
+                    "giving up: %s",
+                    status,
+                    profile,
+                    attempt + 1,
+                    attempts,
+                    excerpt,
+                )
+                if not retryable:
+                    raise last_error
                 break
             delay = retry_delay_seconds(
-                status=429, headers=result.headers, config=config, attempt=attempt
-            )
-            _log.warning(
-                "filter slot HTTP 429 for profile %r on attempt %d/%d; "
-                "backing off %.1fs",
-                profile,
-                attempt + 1,
-                attempts,
-                delay,
-            )
-            _sleep(delay)
-            continue
-
-        if result.status_code >= 500:
-            last_error = FilterScorerError(f"filter slot HTTP {result.status_code}")
-            if attempt + 1 >= attempts:
-                break
-            delay = retry_delay_seconds(
-                status=result.status_code,
-                headers=result.headers,
-                config=config,
-                attempt=attempt,
+                status=status, headers=result.headers, config=config, attempt=attempt
             )
             _log.warning(
                 "filter slot HTTP %d for profile %r on attempt %d/%d; "
-                "retrying in %.1fs",
-                result.status_code,
+                "retrying in %.1fs: %s",
+                status,
                 profile,
                 attempt + 1,
                 attempts,
                 delay,
+                excerpt,
             )
             _sleep(delay)
             continue
-
-        if result.status_code >= 400:
-            raise FilterScorerError(f"filter slot HTTP {result.status_code}")
 
         try:
             resp_json = json.loads(result.body.decode("utf-8"))

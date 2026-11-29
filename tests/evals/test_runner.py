@@ -290,6 +290,27 @@ def test_filter_4xx_is_fatal_but_tier1_4xx_is_retried(eval_config: AppConfig) ->
     assert enriched.ok and enriched.attempts == 2
 
 
+def test_filter_retries_the_transient_prompt_rejection_like_production(
+    eval_config: AppConfig,
+) -> None:
+    flagged = error_response(
+        400,
+        "Invalid prompt: your prompt was flagged as potentially violating "
+        "our usage policy.",
+    )
+    good = {"results": [{"id": "x", "score": 8, "tags": [], "reason": "r"}]}
+    poster = _Poster([flagged, chat_response(good)])
+    waits: list[float] = []
+    runner = Runner(eval_config, _SPEC, poster=poster, sleeper=waits.append)  # type: ignore[arg-type]
+
+    (result,) = runner.run_filter(
+        [FilterCase("f", "ai-robotics", (CandidateRecord("x", "T", "A"),))]
+    )
+
+    assert result.ok and result.attempts == 2 and result.output == good
+    assert waits == [float(eval_config.resilience.backoff_base_seconds)]
+
+
 def test_old_cache_entry_with_retryable_failure_is_continued_live(
     eval_config: AppConfig, tmp_path: Path
 ) -> None:
