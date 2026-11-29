@@ -627,11 +627,17 @@ Policy:
   another reason is graded on that other reason (`filter_stall` +
   `source_acquisition` counts as `expected_lossy`).  Narrow profiles
   stall routinely on days arXiv releases nothing, so this is expected
-  on weekends.  The gate therefore will **not** catch a filter that
-  starts rejecting everything on every profile — watch for a
-  `filter_stall=` count that covers most of the window, or a
-  normally productive profile (`ai-coding`, `retro-computing`)
-  appearing among the stalled runs.
+  on weekends.  A stall is only set aside beside reasons the gate
+  knows: next to a reason it has never heard of (a newer ledger
+  writer), the run keeps its `unexpected_failure` grade.  The gate
+  therefore will **not** catch a filter that starts rejecting
+  everything on every profile — watch for a `filter_stall=` count that
+  covers most of the window, or a normally productive profile
+  (`ai-coding`, `retro-computing`) on the summary's
+  `stalled profiles:` line, which counts per profile every run in the
+  window that carries `filter_stall` (including one graded on another
+  reason).  `./scripts/influx-diagnose.py failures --profile <name>`
+  lists that profile's degraded runs.
 - **Soft fail** when the fraction of `expected_lossy` runs in the
   window is **strictly greater than** `--max-lossy-ratio` (default
   `0.5`).  A ratio exactly equal to the threshold passes — only

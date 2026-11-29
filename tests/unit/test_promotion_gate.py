@@ -373,7 +373,7 @@ class TestFormatGateSummary:
 # ── filter_stall is tolerated by the gate (issue #326) ────────────────
 
 
-def _stall(run_id: str, *extra_reasons: str) -> dict[str, Any]:
+def _stall(run_id: str, *extra_reasons: str, profile: str = "alpha") -> dict[str, Any]:
     """A ledger entry as written for a ``filter_stall`` run.
 
     The ledger still records ``unexpected_failure`` for it; only the
@@ -383,6 +383,7 @@ def _stall(run_id: str, *extra_reasons: str) -> dict[str, Any]:
         run_id=run_id,
         severity="unexpected_failure",
         reasons=[*extra_reasons, "filter_stall"],
+        profile=profile,
     )
 
 
@@ -509,3 +510,104 @@ class TestFilterStallIsTolerated:
 
         assert "PASS" in text
         assert "filter_stall=2" in text
+
+    def test_stall_beside_a_reason_the_gate_does_not_know_still_fails(self) -> None:
+        # A newer ledger writer graded the run unexpected_failure for a
+        # reason this gate has never heard of; the gate must not talk
+        # itself out of that verdict by setting the stall aside.
+        entries = [_stall("skewed", "reason_from_a_newer_writer")] + [
+            _entry(run_id=f"ok-{i}") for i in range(4)
+        ]
+
+        result = evaluate_promotion_gate(entries, PromotionGateConfig())
+
+        assert result.passed is False
+        assert result.reason == "unexpected_failure_present"
+        assert [e["run_id"] for e in result.unexpected_failure_runs] == ["skewed"]
+
+    def test_legacy_stall_beside_an_unknown_reason_still_fails(self) -> None:
+        entries = [
+            _entry(
+                run_id="legacy-skewed",
+                severity=None,
+                reasons=["reason_from_a_newer_writer", "filter_stall"],
+            )
+        ] + [_entry(run_id=f"ok-{i}") for i in range(4)]
+
+        result = evaluate_promotion_gate(entries, PromotionGateConfig())
+
+        assert result.passed is False
+        assert result.severity_counts["unexpected_failure"] == 1
+
+    def test_unknown_reason_without_a_stall_keeps_the_ledger_verdict(self) -> None:
+        entries = [
+            _entry(
+                run_id="lossy-unknown",
+                severity="expected_lossy",
+                reasons=["reason_from_a_newer_writer"],
+            )
+        ] + [_entry(run_id=f"ok-{i}") for i in range(4)]
+
+        result = evaluate_promotion_gate(entries, PromotionGateConfig())
+
+        assert result.passed is True
+        assert result.severity_counts["expected_lossy"] == 1
+
+    def test_stalled_runs_are_counted_per_profile(self) -> None:
+        entries = [
+            _stall("s1", profile="morrow"),
+            _stall("s2", profile="morrow"),
+            _stall("s3", "source_acquisition", profile="ai-coding"),
+        ] + [_entry(run_id=f"ok-{i}", profile="ai-agents") for i in range(5)]
+
+        result = evaluate_promotion_gate(entries, PromotionGateConfig())
+
+        assert result.top_drivers["filter_stall_profiles"] == {
+            "morrow": 2,
+            "ai-coding": 1,
+        }
+
+    def test_summary_names_the_profiles_that_stalled(self) -> None:
+        def window(stalled_profile: str) -> str:
+            entries = [_stall("s1", profile=stalled_profile)] + [
+                _entry(run_id=f"ok-{i}", profile=p)
+                for i, p in enumerate(["ai-coding", "morrow"] * 3)
+            ]
+            result = evaluate_promotion_gate(entries, PromotionGateConfig())
+            return format_gate_summary(result, PromotionGateConfig())
+
+        assert "  stalled profiles: morrow=1" in window("morrow")
+        assert "  stalled profiles: ai-coding=1" in window("ai-coding")
+
+    def test_summary_lists_every_stalled_profile_most_stalled_first(self) -> None:
+        profiles = ["p1", "p2", "p3", "p4", "p5", "p6", "p7"]
+        entries = [_stall(f"s-{p}", profile=p) for p in profiles]
+        entries.append(_stall("s-p7-again", profile="p7"))
+
+        result = evaluate_promotion_gate(entries, PromotionGateConfig())
+        text = format_gate_summary(result, PromotionGateConfig())
+
+        assert "  stalled profiles: p7=2 p1=1 p2=1 p3=1 p4=1 p5=1 p6=1" in text
+
+    def test_summary_has_no_stalled_profiles_line_without_a_stall(self) -> None:
+        entries = [_entry(run_id=f"ok-{i}") for i in range(5)]
+
+        result = evaluate_promotion_gate(entries, PromotionGateConfig())
+        text = format_gate_summary(result, PromotionGateConfig())
+
+        assert "stalled profiles" not in text
+
+    def test_stalled_run_without_a_profile_is_tolerated_but_not_attributed(
+        self,
+    ) -> None:
+        nameless = _stall("s-nameless", profile="")
+        nameless["degraded_reasons"].append(None)
+        entries = [nameless, _stall("s-morrow", profile="morrow")] + [
+            _entry(run_id=f"ok-{i}") for i in range(5)
+        ]
+
+        result = evaluate_promotion_gate(entries, PromotionGateConfig())
+
+        assert result.passed is True
+        assert result.severity_counts["filter_stall"] == 2
+        assert result.top_drivers["filter_stall_profiles"] == {"morrow": 1}

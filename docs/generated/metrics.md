@@ -79,7 +79,7 @@
       "tests/test_quality.py"
     ]
   },
-  "source_hash": "e1560dbe96fa7264d6aa51e92a10f1de3bfd6d410744c2e027b0277eea9c2554",
+  "source_hash": "58c9c19e276bdad721d197fd2b1b1169ee7e5da290e5b1eb2f6ae9269749e36f",
   "tools": {
     "grimp": "3.14",
     "networkx": "3.6.1"
@@ -140,7 +140,7 @@ in the same PR. Lower thresholds when that protects useful improvements.
 | unchanged | function_complexity | influx.notes.merge_tags | 17 | 17 | review | — |
 | unchanged | function_complexity | influx.notifications._build_message_text | 11 | 11 | review | — |
 | unchanged | function_complexity | influx.notifications.dispatch_notifications | 13 | 13 | review | — |
-| unchanged | function_complexity | influx.promotion_gate.evaluate_promotion_gate | 16 | 16 | review | — |
+| unchanged | function_complexity | influx.promotion_gate.evaluate_promotion_gate | 15 | 15 | review | — |
 | unchanged | function_complexity | influx.promotion_gate.format_gate_summary | 14 | 14 | review | — |
 | unchanged | function_complexity | influx.repair._process_sweep_note | 26 | 26 | review | — |
 | unchanged | function_complexity | influx.repair.compute_clearing | 16 | 16 | review | — |
@@ -183,7 +183,7 @@ in the same PR. Lower thresholds when that protects useful improvements.
 | unchanged | function_length | influx.lithos_client.LithosClient.write_note | 98 | 98 | review | — |
 | unchanged | function_length | influx.main._cmd_backfill | 113 | 113 | review | — |
 | unchanged | function_length | influx.main._cmd_serve | 98 | 98 | review | — |
-| unchanged | function_length | influx.promotion_gate.evaluate_promotion_gate | 98 | 98 | review | — |
+| unchanged | function_length | influx.promotion_gate.evaluate_promotion_gate | 104 | 104 | review | — |
 | unchanged | function_length | influx.renderer.render_note | 119 | 119 | review | — |
 | unchanged | function_length | influx.repair._process_sweep_note | 148 | 148 | review | — |
 | unchanged | function_length | influx.repair._rewrite_sweep_note | 92 | 92 | review | — |
@@ -274,14 +274,14 @@ Instability I = fan-out / (fan-in + fan-out): 0 = stable (many dependents),
 | Notifications | 1 | 581 | 509 | 2 | 2 | 0.50 | 13 (`influx.notifications.dispatch_notifications`) | 2 |
 | Observability | 3 | 1923 | 1412 | 9 | 0 | 0.00 | 10 (`influx.logging_config.setup_logging`) | 0 |
 | Orchestration | 7 | 4361 | 3596 | 1 | 11 | 0.92 | 32 (`influx.inbox.InboxTick._ingest_item`) | 9 |
-| Repair | 5 | 4120 | 3139 | 4 | 7 | 0.64 | 26 (`influx.repair._process_sweep_note`) | 6 |
+| Repair | 5 | 4146 | 3160 | 4 | 7 | 0.64 | 26 (`influx.repair._process_sweep_note`) | 6 |
 | Schemas | 1 | 331 | 247 | 3 | 0 | 0.00 | 14 (`influx.schemas._harden_for_openai_strict`) | 1 |
 | Sources | 10 | 4490 | 3450 | 3 | 8 | 0.73 | 28 (`influx.sources.arxiv.build_arxiv_note_item`) | 7 |
 | Storage | 1 | 720 | 588 | 3 | 3 | 0.50 | 14 (`influx.storage.download_archive`) | 2 |
 
 ## Size
 
-- Modules: **62**, lines: **29427**, SLOC: **23123**
+- Modules: **62**, lines: **29453**, SLOC: **23144**
 - Largest module: `influx.lithos_client` (1890 lines)
 - Modules over 800 lines: **9**
   - `influx.config`
@@ -296,9 +296,9 @@ Instability I = fan-out / (fan-in + fan-out): 0 = stable (many dependents),
 
 ## Complexity
 
-- Functions: **738**, cyclomatic > 10: **43**
-- Cyclomatic distribution: median **3**, p90 **9**, max **32**
-- Function length (lines): median 17, p90 66, max 377 (`influx.sources.rss.build_rss_note_item`); over 75: **57**
+- Functions: **740**, cyclomatic > 10: **43**
+- Cyclomatic distribution: median **3**, p90 **8**, max **32**
+- Function length (lines): median 17, p90 65, max 377 (`influx.sources.rss.build_rss_note_item`); over 75: **57**
 
 Top 10 most complex functions:
 
@@ -362,4 +362,4 @@ Private-name reaches across module seams. Both counts can be pinned as
 ## Domain & tests
 
 - Domain models: **20** (6 associations, 0 without docstrings)
-- Test-to-source line ratio: **2.56** (75348 test lines / 29427 source lines)
+- Test-to-source line ratio: **2.56** (75450 test lines / 29453 source lines)
