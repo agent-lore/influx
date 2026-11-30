@@ -7937,7 +7937,7 @@
         "tests/test_quality.py"
       ]
     },
-    "source_hash": "44af642fcbf3301798fae0f8ae03488b68de1919557da1681465d537ecb5f61b",
+    "source_hash": "f9580c5be12738e9dc434519478ef65a792cf6243b35a591b737b055d8b4cae7",
     "tools": {
       "grimp": "3.14",
       "networkx": "3.6.1"
@@ -8379,7 +8379,7 @@
     "influx.sources.arxiv": {
       "component": "Sources",
       "functions": 36,
-      "lines": 1903,
+      "lines": 1904,
       "max_complexity": 28,
       "path": "src/influx/sources/arxiv.py",
       "sloc": 1433
@@ -8455,7 +8455,7 @@
       "component_cycles": 3,
       "cross_component_edges": 62,
       "cross_module_private_refs": 5,
-      "max_module_lines": 1903,
+      "max_module_lines": 1904,
       "module_cycles": 3,
       "modules_over_800_lines": 9,
       "tests_private_imports": 77
@@ -8671,8 +8671,8 @@
         "classes": 13,
         "functions": 86,
         "largest_module": "influx.sources.arxiv",
-        "largest_module_lines": 1903,
-        "lines": 4530,
+        "largest_module_lines": 1904,
+        "lines": 4531,
         "modules": 10,
         "public_symbols": 34,
         "sloc": 3481
@@ -8689,7 +8689,7 @@
       }
     },
     "max_module": "influx.sources.arxiv",
-    "max_module_lines": 1903,
+    "max_module_lines": 1904,
     "modules_over_800": [
       "influx.config",
       "influx.inbox",
@@ -8701,13 +8701,13 @@
       "influx.sources.rss",
       "influx.telemetry"
     ],
-    "total_lines": 29491,
+    "total_lines": 29492,
     "total_modules": 62,
     "total_sloc": 23175
   },
   "tests": {
     "ratio": 2.56,
-    "src_lines": 29491,
+    "src_lines": 29492,
     "test_lines": 75601
   }
 }

@@ -79,7 +79,7 @@
       "tests/test_quality.py"
     ]
   },
-  "source_hash": "44af642fcbf3301798fae0f8ae03488b68de1919557da1681465d537ecb5f61b",
+  "source_hash": "f9580c5be12738e9dc434519478ef65a792cf6243b35a591b737b055d8b4cae7",
   "tools": {
     "grimp": "3.14",
     "networkx": "3.6.1"
@@ -107,7 +107,7 @@ in the same PR. Lower thresholds when that protects useful improvements.
 | `component_cycles` | 3 | 3 | 0 | invariant |
 | `cross_component_edges` | 62 | 62 | 0 | review |
 | `cross_module_private_refs` | 5 | 5 | 0 | invariant |
-| `max_module_lines` | 1903 | 2000 | 97 | review |
+| `max_module_lines` | 1904 | 2000 | 96 | review |
 | `module_cycles` | 3 | 3 | 0 | invariant |
 | `modules_over_800_lines` | 9 | 11 | 2 | review |
 | `tests_private_imports` | 77 | 77 | 0 | invariant |
@@ -223,13 +223,13 @@ in the same PR. Lower thresholds when that protects useful improvements.
 | unchanged | module_lines | influx.repair | 1795 | 1795 | review | — |
 | unchanged | module_lines | influx.repair_hooks | 942 | 942 | review | — |
 | unchanged | module_lines | influx.run | 1012 | 1012 | review | — |
-| unchanged | module_lines | influx.sources.arxiv | 1903 | 1903 | review | — |
+| unchanged | module_lines | influx.sources.arxiv | 1904 | 1904 | review | — |
 | unchanged | module_lines | influx.sources.rss | 1226 | 1226 | review | — |
 | unchanged | module_lines | influx.telemetry | 1035 | 1035 | review | — |
 - branch_coverage: missing; value —; scope not recorded; evidence not recorded
 - mutation: missing; value —; scope not recorded; evidence not recorded
 - Review lowering budget modules_over_800_lines: actual 9, accepted ceiling 11.
-- Review lowering budget max_module_lines: actual 1903, accepted ceiling 2000.
+- Review lowering budget max_module_lines: actual 1904, accepted ceiling 2000.
 
 
 ## Quality evidence
@@ -276,13 +276,13 @@ Instability I = fan-out / (fan-in + fan-out): 0 = stable (many dependents),
 | Orchestration | 7 | 4361 | 3596 | 1 | 11 | 0.92 | 32 (`influx.inbox.InboxTick._ingest_item`) | 9 |
 | Repair | 5 | 4146 | 3160 | 4 | 7 | 0.64 | 26 (`influx.repair._process_sweep_note`) | 6 |
 | Schemas | 1 | 331 | 247 | 3 | 0 | 0.00 | 14 (`influx.schemas._harden_for_openai_strict`) | 1 |
-| Sources | 10 | 4530 | 3481 | 3 | 8 | 0.73 | 28 (`influx.sources.arxiv.build_arxiv_note_item`) | 7 |
+| Sources | 10 | 4531 | 3481 | 3 | 8 | 0.73 | 28 (`influx.sources.arxiv.build_arxiv_note_item`) | 7 |
 | Storage | 1 | 720 | 588 | 3 | 3 | 0.50 | 14 (`influx.storage.download_archive`) | 2 |
 
 ## Size
 
-- Modules: **62**, lines: **29491**, SLOC: **23175**
-- Largest module: `influx.sources.arxiv` (1903 lines)
+- Modules: **62**, lines: **29492**, SLOC: **23175**
+- Largest module: `influx.sources.arxiv` (1904 lines)
 - Modules over 800 lines: **9**
   - `influx.config`
   - `influx.inbox`
@@ -362,4 +362,4 @@ Private-name reaches across module seams. Both counts can be pinned as
 ## Domain & tests
 
 - Domain models: **20** (6 associations, 0 without docstrings)
-- Test-to-source line ratio: **2.56** (75601 test lines / 29491 source lines)
+- Test-to-source line ratio: **2.56** (75601 test lines / 29492 source lines)
