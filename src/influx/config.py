@@ -450,13 +450,11 @@ class ArxivSourceConfig(BaseModel):
         ]
     )
     max_results_per_category: int = 200
-    # Default 3 (not 1): arxiv has natural release gaps (weekends,
-    # holidays, low-activity days).  A 1-day window returns zero
-    # candidates for ~2 days every week which is rarely intended; a
-    # 3-day window tolerates that without changing the throttling
-    # story for the deep-extract path (cache-dedup catches re-fetched
-    # items so the LLM cost is paid once per item).  See #49 / the
-    # 2026-05-02 staging investigation.
+    # Days of submissions to keep, counted back from the newest paper
+    # the API returned rather than from the wall clock (#327), so
+    # arxiv's release gaps (weekends, holidays) do not empty the
+    # window.  Cache-dedup catches re-fetched items, so the deep-extract
+    # cost is paid once per item.  The default has been 3 since #49.
     lookback_days: int = 3
 
 

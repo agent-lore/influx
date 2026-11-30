@@ -79,7 +79,7 @@
       "tests/test_quality.py"
     ]
   },
-  "source_hash": "58c9c19e276bdad721d197fd2b1b1169ee7e5da290e5b1eb2f6ae9269749e36f",
+  "source_hash": "44af642fcbf3301798fae0f8ae03488b68de1919557da1681465d537ecb5f61b",
   "tools": {
     "grimp": "3.14",
     "networkx": "3.6.1"
@@ -107,7 +107,7 @@ in the same PR. Lower thresholds when that protects useful improvements.
 | `component_cycles` | 3 | 3 | 0 | invariant |
 | `cross_component_edges` | 62 | 62 | 0 | review |
 | `cross_module_private_refs` | 5 | 5 | 0 | invariant |
-| `max_module_lines` | 1890 | 2000 | 110 | review |
+| `max_module_lines` | 1903 | 2000 | 97 | review |
 | `module_cycles` | 3 | 3 | 0 | invariant |
 | `modules_over_800_lines` | 9 | 11 | 2 | review |
 | `tests_private_imports` | 77 | 77 | 0 | invariant |
@@ -206,7 +206,7 @@ in the same PR. Lower thresholds when that protects useful improvements.
 | unchanged | function_length | influx.sources.arxiv._fetch_arxiv_items | 96 | 96 | review | — |
 | unchanged | function_length | influx.sources.arxiv._fetch_with_retry | 217 | 217 | review | — |
 | unchanged | function_length | influx.sources.arxiv.build_arxiv_note_item | 327 | 327 | review | — |
-| unchanged | function_length | influx.sources.arxiv.fetch_arxiv | 80 | 80 | review | — |
+| unchanged | function_length | influx.sources.arxiv.fetch_arxiv | 81 | 81 | review | — |
 | unchanged | function_length | influx.sources.arxiv.make_arxiv_item_provider | 129 | 129 | review | — |
 | unchanged | function_length | influx.sources.arxiv.make_arxiv_item_provider.provider | 84 | 84 | review | — |
 | unchanged | function_length | influx.sources.inbox.acquire_inbox_bytes | 89 | 89 | review | — |
@@ -217,19 +217,19 @@ in the same PR. Lower thresholds when that protects useful improvements.
 | unchanged | function_length | influx.sources.rss.parse_feed | 106 | 106 | review | — |
 | unchanged | function_length | influx.storage.download_archive | 204 | 204 | review | — |
 | unchanged | function_length | influx.storage.download_archive_autodetect | 167 | 167 | review | — |
-| unchanged | module_lines | influx.config | 1003 | 1003 | review | — |
+| unchanged | module_lines | influx.config | 1001 | 1001 | review | — |
 | unchanged | module_lines | influx.inbox | 1742 | 1742 | review | — |
 | unchanged | module_lines | influx.lithos_client | 1890 | 1890 | review | — |
 | unchanged | module_lines | influx.repair | 1795 | 1795 | review | — |
 | unchanged | module_lines | influx.repair_hooks | 942 | 942 | review | — |
 | unchanged | module_lines | influx.run | 1012 | 1012 | review | — |
-| unchanged | module_lines | influx.sources.arxiv | 1863 | 1863 | review | — |
+| unchanged | module_lines | influx.sources.arxiv | 1903 | 1903 | review | — |
 | unchanged | module_lines | influx.sources.rss | 1226 | 1226 | review | — |
 | unchanged | module_lines | influx.telemetry | 1035 | 1035 | review | — |
 - branch_coverage: missing; value —; scope not recorded; evidence not recorded
 - mutation: missing; value —; scope not recorded; evidence not recorded
 - Review lowering budget modules_over_800_lines: actual 9, accepted ceiling 11.
-- Review lowering budget max_module_lines: actual 1890, accepted ceiling 2000.
+- Review lowering budget max_module_lines: actual 1903, accepted ceiling 2000.
 
 
 ## Quality evidence
@@ -264,7 +264,7 @@ Instability I = fan-out / (fan-in + fan-out): 0 = stable (many dependents),
 | Component | Modules | Lines | SLOC | Fan-in | Fan-out | Instability | Max complexity | Functions > 10 |
 |---|---:|---:|---:|---:|---:|---:|---|---:|
 | Common | 8 | 2700 | 2139 | 12 | 1 | 0.08 | 14 (`influx.http_client.guarded_fetch`) | 4 |
-| Config | 5 | 1772 | 1287 | 11 | 1 | 0.08 | 14 (`influx.config.NotificationWebhookConfig._validate_type_specific_fields`) | 1 |
+| Config | 5 | 1770 | 1287 | 11 | 1 | 0.08 | 14 (`influx.config.NotificationWebhookConfig._validate_type_specific_fields`) | 1 |
 | Enrich | 2 | 1005 | 808 | 2 | 5 | 0.71 | 22 (`influx.cascade.Cascade.enrich`) | 2 |
 | Entrypoint | 2 | 561 | 443 | 0 | 5 | 1.00 | 14 (`influx.main._cmd_backfill`) | 2 |
 | Feedback | 3 | 602 | 477 | 1 | 4 | 0.80 | 17 (`influx.run_dedup.dedup_scored_candidates`) | 1 |
@@ -276,13 +276,13 @@ Instability I = fan-out / (fan-in + fan-out): 0 = stable (many dependents),
 | Orchestration | 7 | 4361 | 3596 | 1 | 11 | 0.92 | 32 (`influx.inbox.InboxTick._ingest_item`) | 9 |
 | Repair | 5 | 4146 | 3160 | 4 | 7 | 0.64 | 26 (`influx.repair._process_sweep_note`) | 6 |
 | Schemas | 1 | 331 | 247 | 3 | 0 | 0.00 | 14 (`influx.schemas._harden_for_openai_strict`) | 1 |
-| Sources | 10 | 4490 | 3450 | 3 | 8 | 0.73 | 28 (`influx.sources.arxiv.build_arxiv_note_item`) | 7 |
+| Sources | 10 | 4530 | 3481 | 3 | 8 | 0.73 | 28 (`influx.sources.arxiv.build_arxiv_note_item`) | 7 |
 | Storage | 1 | 720 | 588 | 3 | 3 | 0.50 | 14 (`influx.storage.download_archive`) | 2 |
 
 ## Size
 
-- Modules: **62**, lines: **29453**, SLOC: **23144**
-- Largest module: `influx.lithos_client` (1890 lines)
+- Modules: **62**, lines: **29491**, SLOC: **23175**
+- Largest module: `influx.sources.arxiv` (1903 lines)
 - Modules over 800 lines: **9**
   - `influx.config`
   - `influx.inbox`
@@ -296,7 +296,7 @@ Instability I = fan-out / (fan-in + fan-out): 0 = stable (many dependents),
 
 ## Complexity
 
-- Functions: **740**, cyclomatic > 10: **43**
+- Functions: **741**, cyclomatic > 10: **43**
 - Cyclomatic distribution: median **3**, p90 **8**, max **32**
 - Function length (lines): median 17, p90 65, max 377 (`influx.sources.rss.build_rss_note_item`); over 75: **57**
 
@@ -362,4 +362,4 @@ Private-name reaches across module seams. Both counts can be pinned as
 ## Domain & tests
 
 - Domain models: **20** (6 associations, 0 without docstrings)
-- Test-to-source line ratio: **2.56** (75450 test lines / 29453 source lines)
+- Test-to-source line ratio: **2.56** (75601 test lines / 29491 source lines)
