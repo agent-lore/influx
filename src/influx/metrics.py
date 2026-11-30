@@ -507,8 +507,8 @@ def ingestion_stalls() -> Any:
     any items at all) AND the immediately prior scheduled run for
     the same profile also saw the same shape AND the profile has
     historically seen ``sources_checked > 0`` within the recent
-    ledger window.  Typical cause: too-narrow ``lookback_days`` or
-    an upstream feed shape change leaving the fetch path empty.
+    ledger window.  Typical cause: an upstream feed shape change or
+    outage leaving the fetch path empty.
 
     ``reason="filter_stall"`` (#85): increments once per scheduled
     run that completes with ``fetched_total > 0 AND

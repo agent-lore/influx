@@ -140,7 +140,7 @@
         "qualname": "influx.notes.merge_tags"
       }
     ],
-    "total_functions": 740
+    "total_functions": 741
   },
   "components": {
     "Common": {
@@ -6161,8 +6161,8 @@
       ]
     },
     "influx.sources.arxiv._filter_by_lookback": {
-      "complexity": 4,
-      "length": 10,
+      "complexity": 6,
+      "length": 23,
       "module": "influx.sources.arxiv",
       "path": "src/influx/sources/arxiv.py",
       "paths": [
@@ -6268,6 +6268,15 @@
         "src/influx/sources/arxiv.py"
       ]
     },
+    "influx.sources.arxiv._warn_if_release_is_stale": {
+      "complexity": 4,
+      "length": 18,
+      "module": "influx.sources.arxiv",
+      "path": "src/influx/sources/arxiv.py",
+      "paths": [
+        "src/influx/sources/arxiv.py"
+      ]
+    },
     "influx.sources.arxiv._year_month_from_arxiv_id": {
       "complexity": 3,
       "length": 9,
@@ -6296,8 +6305,8 @@
       ]
     },
     "influx.sources.arxiv.fetch_arxiv": {
-      "complexity": 4,
-      "length": 80,
+      "complexity": 5,
+      "length": 81,
       "module": "influx.sources.arxiv",
       "path": "src/influx/sources/arxiv.py",
       "paths": [
@@ -7928,7 +7937,7 @@
         "tests/test_quality.py"
       ]
     },
-    "source_hash": "58c9c19e276bdad721d197fd2b1b1169ee7e5da290e5b1eb2f6ae9269749e36f",
+    "source_hash": "f9580c5be12738e9dc434519478ef65a792cf6243b35a591b737b055d8b4cae7",
     "tools": {
       "grimp": "3.14",
       "networkx": "3.6.1"
@@ -7994,7 +8003,7 @@
     "influx.config": {
       "component": "Config",
       "functions": 28,
-      "lines": 1003,
+      "lines": 1001,
       "max_complexity": 14,
       "path": "src/influx/config.py",
       "sloc": 681
@@ -8369,11 +8378,11 @@
     },
     "influx.sources.arxiv": {
       "component": "Sources",
-      "functions": 35,
-      "lines": 1863,
+      "functions": 36,
+      "lines": 1904,
       "max_complexity": 28,
       "path": "src/influx/sources/arxiv.py",
-      "sloc": 1402
+      "sloc": 1433
     },
     "influx.sources.inbox": {
       "component": "Sources",
@@ -8446,7 +8455,7 @@
       "component_cycles": 3,
       "cross_component_edges": 62,
       "cross_module_private_refs": 5,
-      "max_module_lines": 1890,
+      "max_module_lines": 1904,
       "module_cycles": 3,
       "modules_over_800_lines": 9,
       "tests_private_imports": 77
@@ -8542,8 +8551,8 @@
         "classes": 29,
         "functions": 55,
         "largest_module": "influx.config",
-        "largest_module_lines": 1003,
-        "lines": 1772,
+        "largest_module_lines": 1001,
+        "lines": 1770,
         "modules": 5,
         "public_symbols": 39,
         "sloc": 1287
@@ -8660,13 +8669,13 @@
       },
       "Sources": {
         "classes": 13,
-        "functions": 85,
+        "functions": 86,
         "largest_module": "influx.sources.arxiv",
-        "largest_module_lines": 1863,
-        "lines": 4490,
+        "largest_module_lines": 1904,
+        "lines": 4531,
         "modules": 10,
         "public_symbols": 34,
-        "sloc": 3450
+        "sloc": 3481
       },
       "Storage": {
         "classes": 2,
@@ -8679,8 +8688,8 @@
         "sloc": 588
       }
     },
-    "max_module": "influx.lithos_client",
-    "max_module_lines": 1890,
+    "max_module": "influx.sources.arxiv",
+    "max_module_lines": 1904,
     "modules_over_800": [
       "influx.config",
       "influx.inbox",
@@ -8692,13 +8701,13 @@
       "influx.sources.rss",
       "influx.telemetry"
     ],
-    "total_lines": 29453,
+    "total_lines": 29492,
     "total_modules": 62,
-    "total_sloc": 23144
+    "total_sloc": 23175
   },
   "tests": {
     "ratio": 2.56,
-    "src_lines": 29453,
-    "test_lines": 75450
+    "src_lines": 29492,
+    "test_lines": 75601
   }
 }

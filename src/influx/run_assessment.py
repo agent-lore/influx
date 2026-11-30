@@ -518,7 +518,7 @@ REASON_GUIDANCE: dict[str, tuple[Callable[[RunEvidence], str], str]] = {
     "fetch_stall": (
         lambda e: "",
         "this + prior scheduled run both saw fetched_total == 0 despite prior "
-        "non-zero history — likely too-narrow lookback_days or upstream feed change",
+        "non-zero history — likely an upstream feed change or outage",
     ),
     "filter_stall": (
         lambda e: f"fetched_total={e.fetched_total or 0}",

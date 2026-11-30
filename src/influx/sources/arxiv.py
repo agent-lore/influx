@@ -2,8 +2,8 @@
 
 Queries ``https://export.arxiv.org/api/query`` for configured categories,
 parses the Atom response with stdlib ``xml.etree.ElementTree``, and applies
-client-side date filtering against ``profile.sources.arxiv.lookback_days``
-(FR-SRC-1, FR-SRC-2).
+client-side date filtering against ``profile.sources.arxiv.lookback_days``,
+counted back from the newest paper the API returned (FR-SRC-1, FR-SRC-2).
 
 Retry behaviour:
 - HTTP 429 → honour ``Retry-After`` when present, otherwise sleep
@@ -397,11 +397,51 @@ def _filter_by_lookback(
     lookback_days: int,
     now: datetime | None = None,
 ) -> list[ArxivItem]:
-    """Drop items older than *lookback_days* from *now* (FR-SRC-2)."""
+    """Keep items within *lookback_days* of the newest one (FR-SRC-2).
+
+    The window is counted back from the newest item's ``published``
+    time, not from *now* (#327).  ``published`` is when a paper was
+    submitted, but the API only lists it once arXiv announces it: the
+    next evening on a weekday, and three days later for Friday's
+    submissions.  A window counted back from the wall clock therefore
+    held nothing from Saturday to Monday or after a holiday.  *now*
+    only caps the anchor, so a future-dated entry cannot move the
+    window forward.
+    """
+    if not items:
+        return []
     if now is None:
         now = datetime.now(UTC)
-    cutoff = now - timedelta(days=lookback_days)
+    newest = max(item.published for item in items)
+    cutoff = min(newest, now) - timedelta(days=lookback_days)
     return [item for item in items if item.published >= cutoff]
+
+
+# On an ordinary week the newest entry is at most about 3.3 days old
+# (Thursday's cut-off, just before Sunday night's release), and a
+# holiday adds a day or two.  Older than this, the API is more likely
+# serving a stale index than waiting on a release.
+_STALE_RELEASE_WARNING_DAYS = 7
+
+
+def _warn_if_release_is_stale(items: list[ArxivItem], now: datetime) -> None:
+    """Log when the newest returned paper is implausibly old (#327).
+
+    The lookback window follows the newest paper, so a feed that has
+    stopped advancing still returns items instead of going empty and
+    tripping ``fetch_stall``; this warning is what says so.
+    """
+    if not items:
+        return
+    newest = max(item.published for item in items)
+    age_days = (now - newest) / timedelta(days=1)
+    if age_days > _STALE_RELEASE_WARNING_DAYS:
+        _log.warning(
+            "newest arXiv entry is %.1f days old (published %s); "
+            "the API may be serving a stale index",
+            age_days,
+            newest.isoformat(),
+        )
 
 
 # ── Fetch with retry ──────────────────────────────────────────────
@@ -711,7 +751,9 @@ def fetch_arxiv(
     resilience:
         The ``resilience`` section for retry/backoff settings.
     now:
-        Override for the current time (for testing date filtering).
+        Override for the current time (for testing date filtering).  It
+        caps the lookback anchor; the window itself is counted back from
+        the newest item returned.
     backfill_range:
         Optional historical date range.  When supplied, the query URL
         is constrained to ``submittedDate`` within the range (FR-BF-1)
@@ -768,11 +810,10 @@ def fetch_arxiv(
             tzinfo=UTC,
         )
         return [it for it in items if from_dt <= it.published < to_dt]
-    return _filter_by_lookback(
-        items,
-        arxiv_config.lookback_days,
-        now=now,
-    )
+    if now is None:
+        now = datetime.now(UTC)
+    _warn_if_release_is_stale(items, now)
+    return _filter_by_lookback(items, arxiv_config.lookback_days, now=now)
 
 
 def fetch_arxiv_entry(

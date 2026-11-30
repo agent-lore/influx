@@ -283,14 +283,14 @@ class TestFilterByLookback:
         # 2604.44444 (Apr 20)
         assert len(filtered) == 2
 
-    def test_lookback_filters_all_when_very_narrow(self) -> None:
+    def test_zero_lookback_keeps_only_the_newest_item(self) -> None:
         now = datetime(2026, 4, 24, 20, 0, 0, tzinfo=UTC)
         body = _load_fixture("mixed_dates.atom")
         items = _parse_atom(body)
-        # With lookback_days=0 and now at 20:00 Apr 24,
-        # cutoff = Apr 24 20:00 — only items >= that time survive
+        # The window is counted back from the newest item (Apr 23 16:00),
+        # so a zero-day window is that item alone (#327).
         filtered = _filter_by_lookback(items, lookback_days=0, now=now)
-        assert len(filtered) == 0
+        assert [item.arxiv_id for item in filtered] == ["2604.33333"]
 
     def test_large_lookback_keeps_all(self) -> None:
         now = datetime(2026, 4, 24, 0, 0, 0, tzinfo=UTC)
@@ -298,6 +298,157 @@ class TestFilterByLookback:
         items = _parse_atom(body)
         filtered = _filter_by_lookback(items, lookback_days=365, now=now)
         assert len(filtered) == 4
+
+
+def _atom_feed(published: dict[str, datetime]) -> bytes:
+    """An arXiv Atom feed with one entry per ``{arxiv_id: published}``."""
+    entries = "".join(
+        f"""
+  <entry>
+    <id>http://arxiv.org/abs/{arxiv_id}v1</id>
+    <title>Paper {arxiv_id}</title>
+    <summary>Abstract of {arxiv_id}.</summary>
+    <published>{when.strftime("%Y-%m-%dT%H:%M:%SZ")}</published>
+    <category term="cs.AI"/>
+  </entry>"""
+        for arxiv_id, when in published.items()
+    )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        f'<feed xmlns="http://www.w3.org/2005/Atom">{entries}\n</feed>'
+    ).encode()
+
+
+class TestLookbackFollowsTheNewestRelease:
+    """The window is counted back from the newest announced paper (#327).
+
+    ``published`` is the submission time, but a paper only appears in the
+    API once arXiv announces it: Friday's submissions surface on Sunday
+    night, 56 hours or more after they were submitted.  A window counted
+    back from the wall clock therefore saw nothing from Saturday to Monday.
+    """
+
+    def _fetch(
+        self,
+        mock_fetch: MagicMock,
+        published: dict[str, datetime],
+        *,
+        now: datetime,
+        lookback_days: int = 1,
+    ) -> list[str]:
+        mock_fetch.return_value = _make_fetch_result(_atom_feed(published))
+        items = fetch_arxiv(
+            arxiv_config=ArxivSourceConfig(
+                categories=["cs.AI"], lookback_days=lookback_days
+            ),
+            resilience=_default_resilience(),
+            now=now,
+        )
+        return [item.arxiv_id for item in items]
+
+    @patch("influx.sources.arxiv.guarded_fetch")
+    def test_monday_tick_sees_fridays_submissions(self, mock_fetch: MagicMock) -> None:
+        monday_tick = datetime(2026, 11, 23, 3, 0, tzinfo=UTC)
+        published = {
+            "2611.00003": datetime(2026, 11, 20, 18, 59, tzinfo=UTC),
+            "2611.00002": datetime(2026, 11, 20, 9, 0, tzinfo=UTC),
+            "2611.00001": datetime(2026, 11, 19, 19, 30, tzinfo=UTC),
+        }
+
+        kept = self._fetch(mock_fetch, published, now=monday_tick)
+
+        assert kept == ["2611.00003", "2611.00002", "2611.00001"]
+
+    @patch("influx.sources.arxiv.guarded_fetch")
+    def test_items_older_than_the_window_before_the_newest_are_dropped(
+        self, mock_fetch: MagicMock
+    ) -> None:
+        monday_tick = datetime(2026, 11, 23, 3, 0, tzinfo=UTC)
+        published = {
+            "2611.00003": datetime(2026, 11, 20, 18, 59, tzinfo=UTC),
+            "2611.00002": datetime(2026, 11, 19, 18, 59, tzinfo=UTC),
+            "2611.00001": datetime(2026, 11, 19, 18, 58, tzinfo=UTC),
+        }
+
+        kept = self._fetch(mock_fetch, published, now=monday_tick)
+
+        assert kept == ["2611.00003", "2611.00002"]
+
+    @patch("influx.sources.arxiv.guarded_fetch")
+    def test_day_after_a_holiday_sees_the_last_release(
+        self, mock_fetch: MagicMock
+    ) -> None:
+        friday_after_thanksgiving = datetime(2026, 11, 27, 3, 0, tzinfo=UTC)
+        published = {"2611.00009": datetime(2026, 11, 25, 18, 59, tzinfo=UTC)}
+
+        kept = self._fetch(mock_fetch, published, now=friday_after_thanksgiving)
+
+        assert kept == ["2611.00009"]
+
+    @patch("influx.sources.arxiv.guarded_fetch")
+    def test_weekday_window_reaches_back_from_the_newest_paper(
+        self, mock_fetch: MagicMock
+    ) -> None:
+        # A weekday tick: the newest paper is 8 hours old and one from 30
+        # hours ago is still inside a day counted back from it.
+        tuesday_tick = datetime(2026, 11, 24, 3, 0, tzinfo=UTC)
+        published = {
+            "2611.00002": datetime(2026, 11, 23, 19, 0, tzinfo=UTC),
+            "2611.00001": datetime(2026, 11, 22, 21, 0, tzinfo=UTC),
+        }
+
+        kept = self._fetch(mock_fetch, published, now=tuesday_tick)
+
+        assert kept == ["2611.00002", "2611.00001"]
+
+    @patch("influx.sources.arxiv.guarded_fetch")
+    def test_a_future_dated_entry_does_not_move_the_window_forward(
+        self, mock_fetch: MagicMock
+    ) -> None:
+        now = datetime(2026, 11, 24, 3, 0, tzinfo=UTC)
+        published = {
+            "2611.00003": datetime(2026, 11, 26, 3, 0, tzinfo=UTC),
+            "2611.00002": datetime(2026, 11, 23, 15, 0, tzinfo=UTC),
+            "2611.00001": datetime(2026, 11, 22, 15, 0, tzinfo=UTC),
+        }
+
+        kept = self._fetch(mock_fetch, published, now=now)
+
+        assert kept == ["2611.00003", "2611.00002"]
+
+    @patch("influx.sources.arxiv.guarded_fetch")
+    def test_empty_feed_yields_nothing(self, mock_fetch: MagicMock) -> None:
+        now = datetime(2026, 11, 23, 3, 0, tzinfo=UTC)
+
+        assert self._fetch(mock_fetch, {}, now=now) == []
+
+    @patch("influx.sources.arxiv.guarded_fetch")
+    def test_a_feed_frozen_for_over_a_week_is_kept_but_warned_about(
+        self, mock_fetch: MagicMock, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        now = datetime(2026, 11, 23, 3, 0, tzinfo=UTC)
+        published = {"2611.00001": datetime(2026, 11, 14, 18, 59, tzinfo=UTC)}
+
+        with caplog.at_level("WARNING", logger="influx.sources.arxiv"):
+            kept = self._fetch(mock_fetch, published, now=now)
+
+        assert kept == ["2611.00001"]
+        (record,) = caplog.records
+        assert "newest arXiv entry is 8.3 days old" in record.getMessage()
+        assert "2026-11-14T18:59:00+00:00" in record.getMessage()
+
+    @patch("influx.sources.arxiv.guarded_fetch")
+    def test_an_ordinary_weekend_or_holiday_gap_is_not_warned_about(
+        self, mock_fetch: MagicMock, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        # Six days is a long holiday gap, still inside the threshold.
+        now = datetime(2026, 11, 23, 3, 0, tzinfo=UTC)
+        published = {"2611.00001": datetime(2026, 11, 17, 3, 0, tzinfo=UTC)}
+
+        with caplog.at_level("WARNING", logger="influx.sources.arxiv"):
+            self._fetch(mock_fetch, published, now=now)
+
+        assert caplog.records == []
 
 
 # ── Fetch with retry ──────────────────────────────────────────────
