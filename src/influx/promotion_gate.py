@@ -6,7 +6,14 @@ script can consume:
 
 * **Hard fail** on any ``unexpected_failure`` run in the recent
   window — write-time data integrity, scorer execution failures,
-  stall ratchets, etc.  These are always actionable regressions.
+  fetch / ingestion stall ratchets, etc.  These are always actionable
+  regressions.
+* **Tolerate** ``filter_stall`` (#326).  The ledger still grades it
+  ``unexpected_failure``, but a narrow profile rejecting every candidate
+  on a day its sources publish little is the filter working as
+  configured, so the gate counts such runs in a bucket of their own:
+  not a hard fail, and not part of the lossy ratio.  A run that stalled
+  *and* carries another reason is graded on that other reason.
 * **Soft fail** when the ratio of ``expected_lossy`` runs in the
   window exceeds a configured threshold — tolerated upstream noise
   is fine in small doses but becomes a quality signal if it
@@ -25,7 +32,10 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from influx.run_assessment import classify_degradation_severity
+from influx.run_assessment import (
+    KNOWN_DEGRADED_REASONS,
+    classify_degradation_severity,
+)
 
 __all__ = [
     "PromotionGateConfig",
@@ -33,6 +43,9 @@ __all__ = [
     "evaluate_promotion_gate",
     "format_gate_summary",
 ]
+
+_LEDGER_SEVERITIES = ("success", "expected_lossy", "unexpected_failure")
+_FILTER_STALL = "filter_stall"
 
 
 @dataclass(frozen=True, slots=True)
@@ -107,8 +120,11 @@ class PromotionGateResult:
         How many scheduled completed runs the gate actually
         inspected (clamped to ``config.window_runs``).
     severity_counts:
-        ``{"success": N, "expected_lossy": N, "unexpected_failure": N}``
-        — exhaustive bucket counts for the inspected runs.
+        ``{"success": N, "expected_lossy": N, "filter_stall": N,
+        "unexpected_failure": N}`` — exhaustive bucket counts for the
+        inspected runs, as the gate grades them.  ``filter_stall`` holds
+        the runs whose only reason is ``filter_stall`` (tolerated, #326);
+        the ledger records those as ``unexpected_failure``.
     expected_lossy_ratio:
         ``expected_lossy_count / runs_evaluated`` — ``0.0`` when
         ``runs_evaluated == 0``.
@@ -118,9 +134,11 @@ class PromotionGateResult:
         so the operator can drill into the offending run_ids without
         a second ledger fetch.
     top_drivers:
-        ``{"reasons": {reason: count}, "profiles": {profile: count}}``
-        breakdown across all evaluated runs.  Helps the operator
-        spot whether a single profile / a single reason dominates.
+        ``{"reasons": {reason: count}, "profiles": {profile: count},
+        "filter_stall_profiles": {profile: count}}`` breakdown across
+        all evaluated runs.  Helps the operator spot whether a single
+        profile / a single reason dominates, and which profiles the
+        tolerated ``filter_stall`` runs came from.
     """
 
     passed: bool
@@ -130,6 +148,41 @@ class PromotionGateResult:
     expected_lossy_ratio: float
     unexpected_failure_runs: list[dict[str, Any]] = field(default_factory=list)
     top_drivers: dict[str, dict[str, int]] = field(default_factory=dict)
+
+
+def _string_reasons(entry: dict[str, Any]) -> list[str]:
+    """Return the entry's degraded reasons, dropping any non-string value."""
+    return [r for r in entry.get("degraded_reasons") or [] if isinstance(r, str)]
+
+
+def _ranked(counts: dict[str, int], limit: int | None = None) -> str:
+    """Render ``name=count`` pairs, highest count first, then by name."""
+    ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+    return " ".join(f"{name}={count}" for name, count in ranked[:limit])
+
+
+def _gate_bucket(entry: dict[str, Any]) -> str:
+    """Grade one ledger entry the way the gate counts it.
+
+    Prefers the persisted ``degradation_severity`` (issue #164) and
+    recomputes from the reason list for entries written before it.
+    A ``filter_stall`` is then set aside (#326): the run is graded on
+    its remaining reasons, and lands in the ``filter_stall`` bucket
+    when there are none.  The stall is not set aside beside a reason
+    this gate does not know: a newer ledger writer may have graded the
+    run ``unexpected_failure`` for it, so that verdict stands.
+    """
+    reasons = _string_reasons(entry)
+    severity = entry.get("degradation_severity")
+    if severity not in _LEDGER_SEVERITIES:
+        severity = classify_degradation_severity(reasons)
+    if severity != "unexpected_failure" or _FILTER_STALL not in reasons:
+        return str(severity)
+    others = set(reasons) - {_FILTER_STALL}
+    if others - KNOWN_DEGRADED_REASONS:
+        return "unexpected_failure"
+    remaining = classify_degradation_severity(sorted(others))
+    return _FILTER_STALL if remaining == "success" else remaining
 
 
 def evaluate_promotion_gate(
@@ -153,12 +206,14 @@ def evaluate_promotion_gate(
     severity_counts = {
         "success": 0,
         "expected_lossy": 0,
+        _FILTER_STALL: 0,
         "unexpected_failure": 0,
     }
     inspected: list[dict[str, Any]] = []
     unexpected: list[dict[str, Any]] = []
     reason_counts: dict[str, int] = {}
     profile_counts: dict[str, int] = {}
+    stalled_profile_counts: dict[str, int] = {}
 
     for entry in entries:
         if len(inspected) >= cfg.window_runs:
@@ -168,27 +223,20 @@ def evaluate_promotion_gate(
         if entry.get("kind") != "scheduled":
             continue
         inspected.append(entry)
-        # Prefer the persisted severity field (issue #164); fall
-        # back to recomputing from the reason list for entries
-        # written before #164 landed.
-        severity = entry.get("degradation_severity")
-        if severity not in severity_counts:
-            severity = classify_degradation_severity(
-                [
-                    str(r)
-                    for r in (entry.get("degraded_reasons") or [])
-                    if isinstance(r, str)
-                ]
-            )
+        severity = _gate_bucket(entry)
         severity_counts[severity] += 1
         if severity == "unexpected_failure":
             unexpected.append(entry)
         profile = entry.get("profile")
+        reasons = _string_reasons(entry)
         if isinstance(profile, str) and profile:
             profile_counts[profile] = profile_counts.get(profile, 0) + 1
-        for reason in entry.get("degraded_reasons") or []:
-            if isinstance(reason, str):
-                reason_counts[reason] = reason_counts.get(reason, 0) + 1
+            if _FILTER_STALL in reasons:
+                stalled_profile_counts[profile] = (
+                    stalled_profile_counts.get(profile, 0) + 1
+                )
+        for reason in reasons:
+            reason_counts[reason] = reason_counts.get(reason, 0) + 1
 
     runs_evaluated = len(inspected)
     expected_lossy_ratio = (
@@ -199,6 +247,7 @@ def evaluate_promotion_gate(
     top_drivers = {
         "reasons": reason_counts,
         "profiles": profile_counts,
+        "filter_stall_profiles": stalled_profile_counts,
     }
 
     if runs_evaluated < cfg.min_runs_required:
@@ -251,8 +300,9 @@ def format_gate_summary(
     Stable, line-oriented so operators can ``grep`` / ``less``.
     Includes the verdict, the severity counts, the expected-lossy
     ratio (relative to the configured threshold), the top driver
-    reasons / profiles, and — on a hard fail — the specific failing
-    run_ids so the operator has a direct drill-in target.
+    reasons / profiles, every profile with a ``filter_stall`` run, and
+    — on a hard fail — the specific failing run_ids so the operator has
+    a direct drill-in target.
     """
     cfg = config if config is not None else PromotionGateConfig()
     verdict = "PASS" if result.passed else "FAIL"
@@ -268,6 +318,7 @@ def format_gate_summary(
         "  severity_counts : "
         f"success={counts.get('success', 0)} "
         f"expected_lossy={counts.get('expected_lossy', 0)} "
+        f"filter_stall={counts.get(_FILTER_STALL, 0)} "
         f"unexpected_failure={counts.get('unexpected_failure', 0)}"
     )
     lines.append(
@@ -278,15 +329,15 @@ def format_gate_summary(
 
     reasons = result.top_drivers.get("reasons") or {}
     if reasons:
-        ranked = sorted(reasons.items(), key=lambda kv: (-kv[1], kv[0]))
-        formatted = " ".join(f"{r}={c}" for r, c in ranked[:5])
-        lines.append(f"  top reasons     : {formatted}")
+        lines.append(f"  top reasons     : {_ranked(reasons, limit=5)}")
 
     profiles = result.top_drivers.get("profiles") or {}
     if profiles:
-        ranked = sorted(profiles.items(), key=lambda kv: (-kv[1], kv[0]))
-        formatted = " ".join(f"{p}={c}" for p, c in ranked[:5])
-        lines.append(f"  profiles        : {formatted}")
+        lines.append(f"  profiles        : {_ranked(profiles, limit=5)}")
+
+    stalled = result.top_drivers.get("filter_stall_profiles") or {}
+    if stalled:
+        lines.append(f"  stalled profiles: {_ranked(stalled)}")
 
     if result.unexpected_failure_runs:
         lines.append("")

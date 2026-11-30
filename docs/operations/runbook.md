@@ -615,9 +615,29 @@ staging-promotion CI step.
 Policy:
 
 - **Hard fail** on any `degradation_severity=unexpected_failure`
-  run in the window (write-time data integrity, stall ratchets,
-  scorer failures).  The acceptance criterion is "fail immediately"
-  — even one such run trips the gate.
+  run in the window (write-time data integrity, fetch / ingestion
+  stall ratchets, scorer failures).  The acceptance criterion is
+  "fail immediately" — even one such run trips the gate.
+- **`filter_stall` is tolerated** (#326).  The ledger, the
+  `run completed` line and the `run_completions` metric still grade a
+  `filter_stall` run `unexpected_failure`; only the gate reads it
+  differently.  A run whose only reason is `filter_stall` is counted
+  in its own `filter_stall=` bucket: it is not a hard fail and it does
+  not count toward the lossy ratio.  A run that stalled and carries
+  another reason is graded on that other reason (`filter_stall` +
+  `source_acquisition` counts as `expected_lossy`).  Narrow profiles
+  stall routinely on days arXiv releases nothing, so this is expected
+  on weekends.  A stall is only set aside beside reasons the gate
+  knows: next to a reason it has never heard of (a newer ledger
+  writer), the run keeps its `unexpected_failure` grade.  The gate
+  therefore will **not** catch a filter that starts rejecting
+  everything on every profile — watch for a `filter_stall=` count that
+  covers most of the window, or a normally productive profile
+  (`ai-coding`, `retro-computing`) on the summary's
+  `stalled profiles:` line, which counts per profile every run in the
+  window that carries `filter_stall` (including one graded on another
+  reason).  `./scripts/influx-diagnose.py failures --profile <name>`
+  lists that profile's degraded runs.
 - **Soft fail** when the fraction of `expected_lossy` runs in the
   window is **strictly greater than** `--max-lossy-ratio` (default
   `0.5`).  A ratio exactly equal to the threshold passes — only
@@ -1101,7 +1121,9 @@ reads (ledger + corpus + logs) — run them from the host with
 ./scripts/influx-diagnose.py --env prod failures --limit 20
 ```
 
-- **Healthy:** gate `PASS`; `unexpected_failure=0`; `expected_lossy`
+- **Healthy:** gate `PASS`; `unexpected_failure=0`; `filter_stall`
+  only on the narrow profiles and mostly on no-arXiv days
+  ([§8c](#8c-promotion-gate-issue-165)); `expected_lossy`
   ratio at/under the cap (0.50); every profile ran its scheduled cycle
   and `status=completed`.
 - **Escalate:** any `unexpected_failure` run. That bucket is real data

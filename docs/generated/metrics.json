@@ -82,12 +82,12 @@
       "max_function": "influx.sources.rss.build_rss_note_item",
       "median": 17,
       "over_75": 57,
-      "p90": 66
+      "p90": 65
     },
     "functions_over_10": 43,
     "max": 32,
     "median": 3,
-    "p90": 9,
+    "p90": 8,
     "top_functions": [
       {
         "complexity": 32,
@@ -121,11 +121,6 @@
       },
       {
         "complexity": 20,
-        "length": 108,
-        "qualname": "influx.promotion_gate.evaluate_promotion_gate"
-      },
-      {
-        "complexity": 20,
         "length": 141,
         "qualname": "influx.sources.inbox.build_inbox_note_item"
       },
@@ -138,9 +133,14 @@
         "complexity": 17,
         "length": 81,
         "qualname": "influx.inbox.InboxTick.execute"
+      },
+      {
+        "complexity": 17,
+        "length": 54,
+        "qualname": "influx.notes.merge_tags"
       }
     ],
-    "total_functions": 737
+    "total_functions": 740
   },
   "components": {
     "Common": {
@@ -3946,9 +3946,36 @@
         "src/influx/promotion_gate.py"
       ]
     },
+    "influx.promotion_gate._gate_bucket": {
+      "complexity": 6,
+      "length": 22,
+      "module": "influx.promotion_gate",
+      "path": "src/influx/promotion_gate.py",
+      "paths": [
+        "src/influx/promotion_gate.py"
+      ]
+    },
+    "influx.promotion_gate._ranked": {
+      "complexity": 2,
+      "length": 4,
+      "module": "influx.promotion_gate",
+      "path": "src/influx/promotion_gate.py",
+      "paths": [
+        "src/influx/promotion_gate.py"
+      ]
+    },
+    "influx.promotion_gate._string_reasons": {
+      "complexity": 4,
+      "length": 3,
+      "module": "influx.promotion_gate",
+      "path": "src/influx/promotion_gate.py",
+      "paths": [
+        "src/influx/promotion_gate.py"
+      ]
+    },
     "influx.promotion_gate.evaluate_promotion_gate": {
-      "complexity": 20,
-      "length": 108,
+      "complexity": 15,
+      "length": 104,
       "module": "influx.promotion_gate",
       "path": "src/influx/promotion_gate.py",
       "paths": [
@@ -3957,7 +3984,7 @@
     },
     "influx.promotion_gate.format_gate_summary": {
       "complexity": 14,
-      "length": 60,
+      "length": 62,
       "module": "influx.promotion_gate",
       "path": "src/influx/promotion_gate.py",
       "paths": [
@@ -7901,7 +7928,7 @@
         "tests/test_quality.py"
       ]
     },
-    "source_hash": "47125a1e87b1cfa1668363ce6adacb07080f945b2c4f33813954e6e1b4c829d9",
+    "source_hash": "58c9c19e276bdad721d197fd2b1b1169ee7e5da290e5b1eb2f6ae9269749e36f",
     "tools": {
       "grimp": "3.14",
       "networkx": "3.6.1"
@@ -8182,11 +8209,11 @@
     },
     "influx.promotion_gate": {
       "component": "Repair",
-      "functions": 3,
-      "lines": 304,
-      "max_complexity": 20,
+      "functions": 6,
+      "lines": 355,
+      "max_complexity": 15,
       "path": "src/influx/promotion_gate.py",
-      "sloc": 264
+      "sloc": 309
     },
     "influx.prompts": {
       "component": "Config",
@@ -8613,13 +8640,13 @@
       },
       "Repair": {
         "classes": 17,
-        "functions": 81,
+        "functions": 84,
         "largest_module": "influx.repair",
         "largest_module_lines": 1795,
-        "lines": 4095,
+        "lines": 4146,
         "modules": 5,
         "public_symbols": 39,
-        "sloc": 3115
+        "sloc": 3160
       },
       "Schemas": {
         "classes": 4,
@@ -8665,13 +8692,13 @@
       "influx.sources.rss",
       "influx.telemetry"
     ],
-    "total_lines": 29402,
+    "total_lines": 29453,
     "total_modules": 62,
-    "total_sloc": 23099
+    "total_sloc": 23144
   },
   "tests": {
     "ratio": 2.56,
-    "src_lines": 29402,
-    "test_lines": 75184
+    "src_lines": 29453,
+    "test_lines": 75450
   }
 }
