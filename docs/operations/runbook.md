@@ -83,9 +83,15 @@ Three quick signals, all read-only:
   - `fetch_stall` (issue #50) — this and the prior scheduled run
     for the same profile both saw `fetched_total == 0` (no source
     returned any items at all) despite historical non-zero fetches
-    in the recent ledger window; typical cause is too-narrow
-    `lookback_days` (nothing reached the fetch path) or an
-    upstream feed shape change.  Brand-new profiles are not
+    in the recent ledger window; typical cause is an upstream
+    feed shape change or outage.  A narrow arXiv `lookback_days`
+    no longer empties the fetch: the window is counted back from
+    the newest paper arXiv has announced, so on weekends and after
+    a holiday the last release comes back, is re-scored and is
+    skipped as duplicates (#327).  A frozen arXiv index therefore
+    no longer shows up as `fetch_stall`; look for the WARNING
+    `newest arXiv entry is N days old`, logged once the newest
+    paper is more than 7 days old.  Brand-new profiles are not
     flagged.
   - `filter_stall` (issue #85) — this and the prior scheduled run
     for the same profile both saw `fetched_total > 0` but

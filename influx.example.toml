@@ -176,9 +176,10 @@ lcma_edge_score = 0.75
 enabled = true
 categories = ["cs.AI", "cs.RO", "cs.MA", "cs.NE", "cs.CL", "cs.LO"]
 max_results_per_category = 200
-# 3 days tolerates arxiv's natural release gaps (weekends, holidays).
-# Set narrower (e.g. 1) only when the cron interval is short enough
-# that you don't need same-paper overlap across sweeps.
+# Days of submissions to keep, counted back from the newest paper arXiv
+# has announced (not from the wall clock), so weekends and holidays do
+# not empty the window.  On a day with no new release the same papers
+# come back, are re-scored by the filter and are skipped as duplicates.
 lookback_days = 3
 
 [[profiles.sources.rss]]
