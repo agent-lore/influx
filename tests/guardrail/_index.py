@@ -104,25 +104,6 @@ def artifacts(arch: dict | None = None) -> list[Artifact]:
                 ),
             )
         )
-    items += [
-        Artifact(
-            path="metrics.md",
-            title="Architecture metrics",
-            description=(
-                "Quantitative snapshot (coupling, cycles, size, complexity)"
-                + " with the hard budgets from docs/architecture.toml — the"
-                + " improving-vs-regressing signal."
-            ),
-        ),
-        Artifact(
-            path="metrics.json",
-            title="Architecture metrics (machine-readable)",
-            description=(
-                "Same snapshot as JSON; its git history is the metric time series "
-                "(`make metrics-history`)."
-            ),
-        ),
-    ]
     return items
 
 
@@ -155,11 +136,13 @@ def _usage_lines(present: set[str]) -> list[str]:
             "  public API — every tool, its signature, and the components it touches.",
         ]
     lines += [
-        "- **Reviewing a PR?** CI posts an architecture-metrics delta in its"
-        + " job summary;",
-        "  [metrics.md](metrics.md) has the full snapshot and the budgets that gate",
-        "  regressions. `make metrics-history` plots any metric over its"
-        + " commit history.",
+        "- **Reviewing a PR?** CI measures the base and the head in the same job and",
+        "  posts the architecture quality review in its job summary.",
+        "- **Want the numbers?** The metrics snapshot is measured, never committed:",
+        "  `make diagrams` writes `.guardrail/metrics.md` locally, `make metrics-diff`",
+        "  compares the working tree with a base revision, and the guardrail hub"
+        + " charts",
+        "  every mainline commit.",
     ]
     return lines
 
@@ -176,6 +159,8 @@ def render_index(arch: dict | None = None) -> str:
             + " drift-checked in CI. If the code changes shape, the committed"
             + " view here disagrees with the corpus of code and CI fails until"
             + " it is reconciled: run `make diagrams` and commit the result."
+            + " Only views that change when the architecture changes live here;"
+            + " measurements are computed on demand."
         ),
         "",
         "Do not edit these files by hand.",

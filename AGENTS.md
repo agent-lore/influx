@@ -3,15 +3,20 @@
 ## Architecture guardrails & generated docs
 
 `docs/generated/` holds generated views of the code — component diagram, domain
-model, architecture metrics, and per-component drill-down pages (indexed by
-`docs/generated/README.md`) — produced by `tests/guardrail/` (renamed from
-`tests/meta/`) and drift-checked in CI:
+model, and per-component drill-down pages (indexed by `docs/generated/README.md`)
+— produced by `tests/guardrail/` (renamed from `tests/meta/`) and drift-checked
+in CI:
 
 - `make diagrams` regenerates everything (it just runs `pytest tests/guardrail/ -q`).
   Note `make test` runs the same tests, so a test run rewrites `docs/generated/`
   as a side effect — commit the result if it changed.
 - The CI job `diagrams` fails when the committed files disagree with what the
-  code generates. Fix: `make diagrams`, commit.
+  code generates. Fix: `make diagrams`, commit. The same job measures the PR's
+  base and head and runs the quality review; `make metrics-diff CHECK=1` is the
+  local equivalent.
+- The architecture-metrics snapshot is **not** committed: it is measured on
+  demand (`scripts/measure.py`) and written locally to the git-ignored
+  `.guardrail/`. Never add `metrics.json`/`metrics.md` to `docs/generated/`.
 - `docs/architecture.toml` is the source of truth for components, tiers,
   domain-model scanning, and the accepted metric budgets. Adding a new module,
   component, or model? The guardrail orphan/completeness checks fail until you map
@@ -48,13 +53,18 @@ thresholds: do not split cohesive code or add forwarding layers just to meet a
 number. Refactor when a clean seam improves clarity, cohesion, or testability.
 
 `[policies]` classifies the accepted budgets; `[review]` holds per-entity thresholds
-and optional new/worsened-code gates. If keeping code together is clearer, record
-a proportionate, bounded `[[exceptions]]` entry with a reason and review reference,
-or explain a threshold adjustment in the same PR. Never automatically raise
-budgets or bypass an invariant. Lower thresholds when that protects useful gains.
+and optional gates on new/worsened findings and new cross-component dependencies,
+each judged against the PR base. If keeping code together is clearer, add **one
+file** under `docs/architecture-exceptions/` (metric, target, reason, review, and a
+limit for numeric metrics) in the same PR — one file per exception, so parallel
+PRs never edit the same lines. `[budgets]` holds invariants and ceilings with
+headroom only: never pin a count at today's measured value. Never automatically
+raise budgets or bypass an invariant. Lower thresholds when that protects useful
+gains.
 `enforce_new` is on: the `diagrams` CI job fails a PR that adds a function or
 module over a `[review]` threshold, or pushes an existing one across it, unless
-it carries an exception. `enforce_worsened` is off, so growth in code that is
-already over a threshold is reported in the job summary but does not fail the PR.
-Run `make metrics-diff` to see the comparison locally.
+it carries an exception. `enforce_worsened` and `enforce_new_edges` are off, so
+growth in code that is already over a threshold, and a new cross-component
+dependency, are reported in the job summary but do not fail the PR.
+Run `make metrics-diff CHECK=1` to run the same comparison locally.
 See `docs/quality-guide.md` for the migration and evidence contracts.
