@@ -347,7 +347,6 @@ class _ItemOutcome:
     """Internal per-item result used to build the task completion."""
 
     outcome: str
-    cited_nodes: list[str]
     inbox_result: dict[str, Any]
     # The bounded ``inbox_items_processed`` outcome label for this item, reused
     # for the per-item operational summary log so it matches the metric.
@@ -990,7 +989,6 @@ class InboxTick:
             reason = "no_profiles" if not profiles else "no_filter_model"
             return _ItemOutcome(
                 outcome=f"error: {reason}",
-                cited_nodes=[],
                 inbox_result={"source_url": source_url, "error": reason},
                 metric_outcome="error",
             )
@@ -1018,7 +1016,6 @@ class InboxTick:
                         f"cache_hit: existing note {cache_note_id}; "
                         "no new profiles to consider"
                     ),
-                    cited_nodes=[cache_note_id],
                     inbox_result={
                         "source_url": source_url,
                         "archive_path": acquired.archive_path if acquired else None,
@@ -1188,6 +1185,7 @@ class InboxTick:
             "source_url": acquired.source_url,
             "archive_path": acquired.archive_path,
             "cache_hit": cache_note_id is not None,
+            "note_id": note_id,
             "per_profile": per_profile,
             "processing_time_ms": int((time.monotonic() - started) * 1000),
         }
@@ -1195,7 +1193,6 @@ class InboxTick:
             inbox_result["override"] = override
         return _ItemOutcome(
             outcome=outcome_str,
-            cited_nodes=[note_id] if note_id else [],
             inbox_result=inbox_result,
             metric_outcome=metric_outcome,
             ingested_profiles=tuple(ingested_names),
@@ -1314,11 +1311,11 @@ class InboxTick:
             outcome += f"; {', '.join(filter_errors)} filter failed"
         return _ItemOutcome(
             outcome=outcome,
-            cited_nodes=[cache_note_id] if cache_note_id else [],
             inbox_result={
                 "source_url": acquired.source_url,
                 "archive_path": acquired.archive_path,
                 "cache_hit": cache_note_id is not None,
+                "note_id": cache_note_id,
                 "per_profile": self._build_per_profile(
                     scored_profiles, {}, [], {}, None
                 ),
@@ -1378,11 +1375,11 @@ class InboxTick:
                     f"error: filter_unavailable after {attempts} attempt(s) "
                     f"({', '.join(failed)} filter failed)"
                 ),
-                cited_nodes=[signal.cache_note_id] if signal.cache_note_id else [],
                 inbox_result={
                     "source_url": signal.acquired.source_url,
                     "archive_path": signal.acquired.archive_path,
                     "cache_hit": signal.cache_note_id is not None,
+                    "note_id": signal.cache_note_id,
                     "error": _RETRY_REASON_FILTER_UNAVAILABLE,
                     "attempts": attempts,
                     "per_profile": self._build_per_profile(
@@ -1663,6 +1660,10 @@ class InboxTick:
 
         ``task_update`` failures are non-fatal: the structured payload is a
         convenience, the completion + outcome string is the contract.
+
+        The produced note is recorded as ``inbox_result.note_id``, never as
+        ``cited_nodes``: Lithos treats those as retrieval feedback and drops
+        them unless this agent ran ``lithos_retrieve`` under this task.
         """
         agent = self.config.inbox.agent_id
         try:
@@ -1683,7 +1684,6 @@ class InboxTick:
                 task_id=task_id,
                 agent=agent,
                 outcome=result.outcome,
-                cited_nodes=result.cited_nodes or None,
             )
         except (LithosError, LCMAError):
             logger.warning(
@@ -1737,7 +1737,6 @@ class InboxTick:
             task_id,
             _ItemOutcome(
                 outcome=outcome,
-                cited_nodes=[],
                 inbox_result=inbox_result,
                 metric_outcome=metric_outcome,
             ),

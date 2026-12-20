@@ -171,7 +171,7 @@ For one claimed InboxTask:
    - a lower-level shared execution helper reused by both the existing Run and inbox dispatch.
 
    The first such inbox dispatch for this URL creates the canonical note; subsequent dispatches (for additional scoring Profiles on the same URL) hit `slug_collision` → duplicate-squatter → merge via `_merge_profile_relevance_in_content`.
-5. **Outcome aggregation**: collect per-Profile Run outcomes (ingested / failed / score), build the inbox_result payload (§7), call `LithosClient.task_update(task_id, agent_id, metadata={"inbox_result": …})` and `LithosClient.task_complete(task_id, agent_id, outcome=…, cited_nodes=…)`.
+5. **Outcome aggregation**: collect per-Profile Run outcomes (ingested / failed / score), build the inbox_result payload (§7), call `LithosClient.task_update(task_id, agent_id, metadata={"inbox_result": …})` and `LithosClient.task_complete(task_id, agent_id, outcome=…)` (no `cited_nodes`; §7.2).
 
 ### 5.4 Per-Profile execution shape under inbox
 
@@ -211,7 +211,7 @@ When every candidate Profile's filter call raises for an item, `_ingest_item` yi
 
 1. Reads the attempt count from the task's `inbox_retry` metadata block (absent → this is attempt 1).
 2. **Within budget** (`attempts ≤ [inbox] filter_unavailable_max_retries`): leaves the task `open`. It writes `metadata.inbox_retry = {"reason": "filter_unavailable", "attempts": n, "last_attempt_at": …, "not_before": …}` via `task_update` (additive merge, so `inbox_result` from any later completion coexists), releases its `ingest` claim via `lithos_task_release`, and emits `inbox_items_processed{outcome="filter_unavailable_deferred"}`. `not_before` is `now + min(backoff_minutes × 2^(n−1), backoff_max_minutes)` — 15 min doubling to a 4 h ceiling by default.
-3. **Over budget**: completes the task with `outcome="error: filter_unavailable after N attempt(s) (a, b filter failed)"`, `inbox_result.error="filter_unavailable"`, `inbox_result.attempts=N`, the per-Profile `filter_error` reasons, and `inbox_items_processed{outcome="filter_unavailable"}`. Never `filtered_out`. On a cache-hit replay `cited_nodes` still carries the existing note.
+3. **Over budget**: completes the task with `outcome="error: filter_unavailable after N attempt(s) (a, b filter failed)"`, `inbox_result.error="filter_unavailable"`, `inbox_result.attempts=N`, the per-Profile `filter_error` reasons, and `inbox_items_processed{outcome="filter_unavailable"}`. Never `filtered_out`. On a cache-hit replay `inbox_result.note_id` still names the existing note.
 
 On later ticks, tasks whose `inbox_retry.not_before` is in the future are skipped **before** claiming and **before** the `max_items_per_tick` slice, so a backlog waiting out an outage neither re-downloads its URL every 5 minutes nor crowds out fresh submissions; they are reported in `/status` as `inbox.awaiting_retry`. Task metadata is submitter-supplied, so only a block Influx itself wrote is trusted — `reason="filter_unavailable"` with a valid non-negative `attempts` — and it is trusted as a whole: a foreign or malformed block contributes neither its attempt count nor its `not_before` (the task is simply fresh), and within an owned block a missing, naive, or unparseable `not_before` counts as due. An operator forces an immediate retry by clearing the block (`lithos_task_update … metadata={"inbox_retry": null}`), or gives up on it with `lithos_task_cancel`.
 
@@ -256,9 +256,11 @@ Human-readable, surfaces in the lithos task UI. Conventions:
 - `fetch failed: HTTP 404`
 - `extract failed: PDF too short (<min_web_chars>)`
 
-### 7.2 `cited_nodes`
+### 7.2 The produced note: `inbox_result.note_id`, not `cited_nodes`
 
-The Lithos node IDs of the canonical note(s) created or updated. With multi-profile merge into one canonical note, this is usually a single ID. Lets the submitter (or downstream LCMA consolidation) link directly to the result without parsing the outcome string.
+The canonical note the item produced (or, on a cache hit, the note that already existed) is recorded as `inbox_result.note_id` (§7.3) — one id, since every Profile merges into one canonical note — so a submitter can link to the result without parsing the outcome string. It is `null` when no note was written and none existed.
+
+The completion sends no `cited_nodes`. In Lithos those are retrieval feedback: they reinforce only notes in a `lithos_retrieve` receipt for the same task and agent, and Influx never retrieves under an inbox task, so Lithos would drop them (`No receipt found … dropping all feedback`). Citing a note the task itself just wrote is not retrieval feedback anyway.
 
 ### 7.3 Structured `metadata` (via `LithosClient.task_update`)
 
@@ -273,10 +275,14 @@ Before completion, Influx attaches a structured `inbox_result` object to the tas
     },
     "source_url": "https://example.com/article",
     "archive_path": "blog/2026/05/abc...html",
+    "cache_hit": false,
+    "note_id": "...",
     "processing_time_ms": 1234
   }
 }
 ```
+
+`note_id` (§7.2) is present on every payload written after the cache lookup — ingested, cache-hit, filtered-out, and `filter_unavailable` — and `null` when there is no note. Payloads for items that stop before the lookup omit it: validation-terminal errors (invalid submission, PDF rejection) and the `no_profiles` / `no_filter_model` config errors. Read it with `.get`.
 
 The `run_id` per Profile lets a submitter cross-reference back to `/runs/recent` for the actual per-Profile Run record.
 
@@ -296,7 +302,7 @@ When the task carried an override (ADR 0002), `inbox_result` also has an `overri
 
 ### 7.4 `misleading_nodes`
 
-Always unset. Inbox processing has no signal about misleading-ness.
+Always unset, like `cited_nodes` (§7.2). Inbox processing has no signal about misleading-ness.
 
 ---
 
@@ -470,7 +476,7 @@ No structural change. Inbox per-Profile Runs appear with `kind="inbox"` alongsid
 
 ### 13.8 Agent identity
 
-InboxTick-side `LithosClient.task_*` calls (list, claim, update, complete) MUST use `agent="influx-inbox"`. Distinct from `agent="influx"` used by scheduled-Run task tracking. Distinguishability matters for the lithos LCMA learning loop — inbox-driven `cited_nodes` feedback should not blur with scheduled-Run feedback in per-agent reinforcement.
+InboxTick-side `LithosClient.task_*` calls (list, claim, update, complete) MUST use `agent="influx-inbox"`. Distinct from `agent="influx"` used by scheduled-Run task tracking. Distinguishability keeps inbox task activity separate from scheduled-Run task tracking in Lithos's per-agent audit and LCMA learning loop. (The inbox sends no retrieval feedback itself — §7.2.)
 
 Lithos refuses writes by an unregistered agent id, so the inbox's `LithosClient` registers `agent_id` on every connection alongside the pipeline ids (SPECIFICATION §10.1), and config loading rejects an `agent_id` that is not a Lithos agent id (kebab-case, at most 64 characters).
 

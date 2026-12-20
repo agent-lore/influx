@@ -1763,19 +1763,18 @@ class LithosClient:
         task_id: str,
         agent: str,
         outcome: str | None = None,
-        cited_nodes: list[str] | None = None,
     ) -> mcp_types.CallToolResult:
         """Call ``lithos_task_complete`` (FR-LCMA-5).
 
-        ``cited_nodes`` (inbox, ``docs/plans/inbox.md`` §7.2) links the
-        task to the canonical note(s) the work produced.  Omitted from the
-        RPC when ``None`` so scheduled-run callers are unaffected.
+        Sends no ``cited_nodes``: Lithos applies them only against a
+        ``lithos_retrieve`` receipt for the same task and agent. An inbox
+        task never has one, because retrieval runs under each profile's Run
+        task (``docs/plans/inbox.md`` §7.2). Run tasks do hold a receipt,
+        but Run completion sends no retrieval feedback either.
         """
         args: dict[str, Any] = {"task_id": task_id, "agent": agent}
         if outcome is not None:
             args["outcome"] = outcome
-        if cited_nodes is not None:
-            args["cited_nodes"] = cited_nodes
         return await self._call_lcma_tool("lithos_task_complete", args)
 
     async def task_complete_body(
@@ -1784,7 +1783,6 @@ class LithosClient:
         task_id: str,
         agent: str,
         outcome: str | None = None,
-        cited_nodes: list[str] | None = None,
     ) -> dict[str, Any]:
         """Run ``task_complete`` and decode the JSON body."""
         return self._result_json_dict(
@@ -1792,7 +1790,6 @@ class LithosClient:
                 task_id=task_id,
                 agent=agent,
                 outcome=outcome,
-                cited_nodes=cited_nodes,
             ),
             operation="task_complete",
         )
