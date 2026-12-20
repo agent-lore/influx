@@ -93,8 +93,9 @@ async def test_task_update_shapes_args_and_decodes() -> None:
 
 
 async def test_task_complete_sends_no_retrieval_feedback() -> None:
-    """Influx never retrieves under the task it completes, so Lithos would
-    drop any ``cited_nodes`` it sent ("No receipt found")."""
+    """An inbox task has no ``lithos_retrieve`` receipt (retrieval runs
+    under the profile Run tasks), so Lithos would drop any ``cited_nodes``
+    it sent ("No receipt found")."""
     client = _client()
     client.call_tool = AsyncMock(  # type: ignore[method-assign]
         return_value=_tool_result({"status": "completed"})

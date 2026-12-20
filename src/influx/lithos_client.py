@@ -1695,9 +1695,10 @@ class LithosClient:
         """Call ``lithos_task_complete`` (FR-LCMA-5).
 
         Sends no ``cited_nodes``: Lithos applies them only against a
-        ``lithos_retrieve`` receipt for the same task and agent, and Influx
-        never retrieves under the task it completes (``docs/plans/inbox.md``
-        §7.2).
+        ``lithos_retrieve`` receipt for the same task and agent. An inbox
+        task never has one, because retrieval runs under each profile's Run
+        task (``docs/plans/inbox.md`` §7.2). Run tasks do hold a receipt,
+        but Run completion sends no retrieval feedback either.
         """
         args: dict[str, Any] = {"task_id": task_id, "agent": agent}
         if outcome is not None:
