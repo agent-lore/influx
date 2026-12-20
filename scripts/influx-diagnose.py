@@ -746,7 +746,7 @@ def _is_doc_not_found(message: str) -> bool:
     return "document not found" in needle or "doc_not_found" in needle
 
 
-def _make_lithos_client(url: str) -> Any:
+def _make_lithos_client(url: str, *, writes: bool) -> Any:
     """Construct a ``LithosClient`` for the given URL.
 
     Indirected through this thin factory so unit tests can monkeypatch
@@ -756,18 +756,22 @@ def _make_lithos_client(url: str) -> Any:
     is local so the factory itself stays cheap to call from the
     read-only paths that ``_ensure_project_runtime_or_reexec`` re-execs
     for.
+
+    *writes* says whether the caller deletes or rewrites notes.  Only
+    then does the client also register :data:`_DIAGNOSE_AGENT`, the
+    default ``--agent``: Lithos refuses writes by an unregistered id,
+    and registering refreshes the id's activity and un-archives it, so a
+    read-only preview should not.  An operator's own ``--agent`` is
+    theirs to register.
     """
     from influx.lithos_client import AgentIdentity, LithosClient
 
-    # The default ``--agent`` for deletes and rewrites; Lithos refuses writes
-    # by an unregistered id.  An operator's own ``--agent`` is theirs to
-    # register.
-    return LithosClient(
-        url=url,
-        extra_agents=(
-            AgentIdentity(_DIAGNOSE_AGENT, "Influx diagnose", "operator-tool"),
-        ),
+    extra_agents = (
+        (AgentIdentity(_DIAGNOSE_AGENT, "Influx diagnose", "operator-tool"),)
+        if writes
+        else ()
     )
+    return LithosClient(url=url, extra_agents=extra_agents)
 
 
 def _squatters_from_id_list(ids: Iterable[str]) -> dict[str, dict[str, Any]]:
@@ -811,7 +815,7 @@ async def _preview_squatter_by_id(
     another reason).  The doc dict (if any) is returned so the caller
     can render the operator-facing preview without re-fetching.
     """
-    client = _make_lithos_client(lithos_url)
+    client = _make_lithos_client(lithos_url, writes=False)
     try:
         try:
             doc = await client.read_note(note_id=doc_id)
@@ -840,7 +844,7 @@ async def _delete_squatter(
     :func:`_ensure_project_runtime_or_reexec` first — see
     ``cmd_squatters``.
     """
-    client = _make_lithos_client(lithos_url)
+    client = _make_lithos_client(lithos_url, writes=True)
     try:
         try:
             doc = await client.read_note(note_id=doc_id)
@@ -1603,7 +1607,7 @@ def cmd_rewrite_legacy_notes(args: argparse.Namespace) -> int:
     counts: dict[str, int] = {}
 
     async def _drive() -> None:
-        client = _make_lithos_client(lithos_url)
+        client = _make_lithos_client(lithos_url, writes=args.apply)
         try:
             for doc_id in doc_ids:
                 outcome, reason, plan = await _process_one_legacy_doc(
@@ -1950,7 +1954,7 @@ def cmd_strip_embedded_frontmatter(args: argparse.Namespace) -> int:
     counts: dict[str, int] = {}
 
     async def _drive() -> None:
-        client = _make_lithos_client(lithos_url)
+        client = _make_lithos_client(lithos_url, writes=args.apply)
         try:
             for doc_id in doc_ids:
                 outcome, reason, plan = await _process_one_embedded_frontmatter_doc(
@@ -2211,7 +2215,7 @@ async def _fetch_invalid_source_notes(
     profiles — this is operator cleanup, not a per-profile sweep)
     and reads each one to obtain the full body for inference.
     """
-    client = _make_lithos_client(lithos_url)
+    client = _make_lithos_client(lithos_url, writes=False)
     try:
         if note_ids:
             ids = list(note_ids)
@@ -2282,7 +2286,7 @@ async def _apply_invalid_source_action(
     if sorted(existing_tags) == sorted(new_tags):
         return "already_clean", "no tag change required"
 
-    client = _make_lithos_client(lithos_url)
+    client = _make_lithos_client(lithos_url, writes=True)
     try:
         try:
             result = await client.write_note(

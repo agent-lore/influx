@@ -174,7 +174,17 @@ def _make_client(lithos_url: str) -> Any:
     )
 
 
+class _TaskNotCreated(Exception):
+    """Lithos answered ``lithos_task_create`` without creating a task."""
+
+
 async def _submit(lithos_url: str, body: dict[str, Any]) -> str:
+    """Create the inbox task and return its id.
+
+    Raises :class:`_TaskNotCreated` when Lithos refuses (its error
+    envelope, e.g. ``agent_not_registered``) or names no task, so the
+    submission is never reported as created when it was lost.
+    """
     client = _make_client(lithos_url)
     try:
         result = await client.task_create_body(
@@ -185,7 +195,11 @@ async def _submit(lithos_url: str, body: dict[str, Any]) -> str:
         )
     finally:
         await client.close()
-    return str(result.get("task_id") or result.get("id") or "<unknown>")
+    task_id = result.get("task_id") or result.get("id")
+    if result.get("status") == "error" or not task_id:
+        code = result.get("code", "no_task_id")
+        raise _TaskNotCreated(f"{code}: {result.get('message') or json.dumps(result)}")
+    return str(task_id)
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -341,7 +355,11 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 2
 
-    task_id = asyncio.run(_submit(lithos_url, body))
+    try:
+        task_id = asyncio.run(_submit(lithos_url, body))
+    except _TaskNotCreated as exc:
+        print(f"error: Lithos did not create the task: {exc}", file=sys.stderr)
+        return 1
     print(f"Created task {task_id} (kind={kind})")
     print(f"Track outcome: lithos task show {task_id}")
     return 0

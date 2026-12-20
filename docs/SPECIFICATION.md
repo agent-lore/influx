@@ -516,7 +516,7 @@ Influx uses MCP over SSE. Lithos refuses a write by an agent id that is not regi
 - `influx-lcma-retrieve` and `influx-tier3-builds-on`: the `provenance_actor` of its `related_to` and `builds_on` edges;
 - the inbox client also registers `[inbox] agent_id` (default `influx-inbox`, `Influx Inbox`), which it claims, updates and completes InboxTasks as.
 
-Re-registering is idempotent. A refused registration (a malformed or case-variant id) is logged as a warning and does not drop the connection. `[inbox] agent_id` must be a Lithos agent id (lowercase letters, digits and hyphens, at most 64 characters); config loading rejects anything else. The operator scripts register their own ids the same way: `influx-inbox-submit` (creates the InboxTask; the human submitter goes in `submitted_by`) and `influx-diagnose` (the default `--agent` for repairs).
+Re-registering is idempotent. A refused registration (a malformed or case-variant id) is logged as a warning and does not drop the connection. `[inbox] agent_id` must be a Lithos agent id (lowercase letters, digits and hyphens, at most 64 characters); config loading rejects anything else. The operator scripts register their own ids the same way: `influx-inbox-submit` (creates the InboxTask; the human submitter goes in `submitted_by`) and `influx-diagnose` (the default `--agent` for repairs, registered only by commands that delete or rewrite notes, so a read-only preview leaves the registry alone). A write Lithos refuses with its error envelope is an error, not a success: the submit script exits non-zero, and a refused edge raises `LCMAError` and is logged as an LCMA wiring failure.
 
 Only SSE transport is supported.
 

@@ -347,3 +347,65 @@ def test_submit_client_registers_the_script_agent() -> None:
     """The script's client registers the id it creates tasks as."""
     client = _SUBMIT._make_client("http://localhost:0/sse")
     assert "influx-inbox-submit" in {a.id for a in client.agents}
+
+
+class _FakeSubmitClient:
+    def __init__(self, response: dict[str, Any]) -> None:
+        self._response = response
+        self.closed = False
+
+    async def task_create_body(self, **_: Any) -> dict[str, Any]:
+        return self._response
+
+    async def close(self) -> None:
+        self.closed = True
+
+
+@pytest.mark.parametrize(
+    ("response", "expected"),
+    [
+        (
+            {
+                "status": "error",
+                "code": "agent_not_registered",
+                "message": "Agent 'influx-inbox-submit' is not registered.",
+            },
+            "agent_not_registered: Agent 'influx-inbox-submit' is not registered.",
+        ),
+        ({"status": "ok"}, "no_task_id"),
+    ],
+)
+def test_task_not_created_exits_nonzero(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture,
+    response: dict[str, Any],
+    expected: str,
+) -> None:
+    """A refused or id-less create is an error, never "Created task <unknown>"."""
+    client = _FakeSubmitClient(response)
+    monkeypatch.setattr(_SUBMIT, "_repo_root", lambda: tmp_path)
+    monkeypatch.setattr(_SUBMIT, "_make_client", lambda url: client)
+
+    rc = _SUBMIT.main([_URL, "--lithos-url", "http://localhost:0/sse"])
+
+    out = capsys.readouterr()
+    assert rc == 1
+    assert "Created task" not in out.out
+    assert expected in out.err
+    assert client.closed
+
+
+def test_created_task_id_is_reported(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture,
+) -> None:
+    client = _FakeSubmitClient({"status": "created", "task_id": "t-123"})
+    monkeypatch.setattr(_SUBMIT, "_repo_root", lambda: tmp_path)
+    monkeypatch.setattr(_SUBMIT, "_make_client", lambda url: client)
+
+    rc = _SUBMIT.main([_URL, "--lithos-url", "http://localhost:0/sse"])
+
+    assert rc == 0
+    assert "Created task t-123 (kind=url)" in capsys.readouterr().out

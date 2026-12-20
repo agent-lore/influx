@@ -444,24 +444,37 @@ BUILTIN_AGENTS: tuple[AgentIdentity, ...] = (
 )
 
 
+def _first_text(result: mcp_types.CallToolResult) -> str:
+    return next(
+        (c.text for c in result.content if isinstance(c, mcp_types.TextContent)), ""
+    )
+
+
+def _error_envelope(result: mcp_types.CallToolResult) -> str | None:
+    """``"code: message"`` when *result* is Lithos's JSON error envelope.
+
+    Lithos refuses many calls (``agent_not_registered``,
+    ``invalid_agent_id``, …) with an ordinary result whose body is
+    ``{"status": "error", ...}``, not a tool error.
+    """
+    try:
+        body = json.loads(_first_text(result))
+    except json.JSONDecodeError:
+        return None
+    if isinstance(body, dict) and body.get("status") == "error":
+        return f"{body.get('code', 'error')}: {body.get('message', '')}"
+    return None
+
+
 def _registration_refusal(result: mcp_types.CallToolResult) -> str | None:
     """Lithos's reason for refusing a ``lithos_agent_register``, else ``None``.
 
     Only an explicit error counts: a tool error, or the error envelope
     (``invalid_agent_id``, ``agent_id_case_mismatch``).
     """
-    text = next(
-        (c.text for c in result.content if isinstance(c, mcp_types.TextContent)), ""
-    )
     if result.isError:
-        return text or "tool error"
-    try:
-        body = json.loads(text)
-    except json.JSONDecodeError:
-        return None
-    if isinstance(body, dict) and body.get("status") == "error":
-        return f"{body.get('code', 'error')}: {body.get('message', '')}"
-    return None
+        return _first_text(result) or "tool error"
+    return _error_envelope(result)
 
 
 class LithosClient:
@@ -1689,7 +1702,10 @@ class LithosClient:
 
         Raises ``LithosError("missing_edge_endpoint")`` before any RPC
         when *from_id* or *to_id* is empty: Lithos would store an edge
-        with no source or target (lithos task 9fb58e10).
+        with no source or target (lithos task 9fb58e10).  Raises
+        ``LCMAError("call_failed")`` when Lithos refuses the edge with its
+        error envelope (e.g. an unregistered ``provenance_actor``), so a
+        refused edge is never logged as stored.
         """
         if not from_id or not to_id:
             raise LithosError(
@@ -1712,7 +1728,11 @@ class LithosClient:
             args["evidence"] = evidence
         if conflict_state is not None:
             args["conflict_state"] = conflict_state
-        return await self._call_lcma_tool("lithos_edge_upsert", args)
+        result = await self._call_lcma_tool("lithos_edge_upsert", args)
+        refusal = _error_envelope(result)
+        if refusal is not None:
+            raise LCMAError("call_failed", stage="lithos_edge_upsert", detail=refusal)
+        return result
 
     async def task_create(
         self,
