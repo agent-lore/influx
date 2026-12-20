@@ -10,10 +10,13 @@ operator use.
 from __future__ import annotations
 
 import argparse
+import asyncio
 import importlib.util
 from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock, patch
+
+import pytest
 
 
 def _load_script() -> Any:
@@ -744,3 +747,54 @@ class TestSquattersIdArgparse:
 # ``Iterable`` is imported here (not at module top) so the original
 # tests above keep their original import surface untouched.
 from collections.abc import Iterable  # noqa: E402
+
+
+@pytest.mark.parametrize("writes", [True, False])
+def test_only_a_writing_client_registers_the_diagnose_agent(writes: bool) -> None:
+    """``--agent`` defaults to ``influx-diagnose`` for deletes and rewrites;
+    Lithos refuses writes by an unregistered id, so a writing client
+    registers it.  A read-only one leaves the registry alone."""
+    client = _DIAGNOSE._make_lithos_client("http://localhost:0/sse", writes=writes)
+    assert ("influx-diagnose" in {a.id for a in client.agents}) is writes
+
+
+def _spy_client_factory(monkeypatch: Any, client: AsyncMock) -> list[bool]:
+    writes_seen: list[bool] = []
+
+    def factory(url: str, *, writes: bool) -> AsyncMock:
+        writes_seen.append(writes)
+        return client
+
+    monkeypatch.setattr(_DIAGNOSE, "_make_lithos_client", factory)
+    return writes_seen
+
+
+def test_squatter_preview_uses_a_read_only_client(monkeypatch: Any) -> None:
+    client = AsyncMock()
+    client.read_note.return_value = {"id": "doc-X", "tags": []}
+    writes_seen = _spy_client_factory(monkeypatch, client)
+
+    outcome, _, _ = asyncio.run(
+        _DIAGNOSE._preview_squatter_by_id(lithos_url="http://t/sse", doc_id="doc-X")
+    )
+
+    assert outcome == _DIAGNOSE.DELETE_OK
+    assert writes_seen == [False]
+
+
+def test_squatter_delete_uses_a_writing_client(monkeypatch: Any) -> None:
+    client = AsyncMock()
+    client.read_note.return_value = {"id": "doc-X", "tags": ["ingested-by:influx"]}
+    writes_seen = _spy_client_factory(monkeypatch, client)
+
+    outcome, _ = asyncio.run(
+        _DIAGNOSE._delete_squatter(
+            lithos_url="http://t/sse",
+            doc_id="doc-X",
+            agent="influx-diagnose",
+            require_influx_authored=True,
+        )
+    )
+
+    assert outcome == _DIAGNOSE.DELETE_OK
+    assert writes_seen == [True]

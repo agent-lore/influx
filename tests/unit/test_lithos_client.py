@@ -11,9 +11,10 @@ from __future__ import annotations
 import json
 from unittest.mock import AsyncMock, MagicMock
 
+import mcp.types as mcp_types
 import pytest
 
-from influx.errors import ConfigError, LithosError
+from influx.errors import ConfigError, LCMAError, LithosError
 from influx.lithos_client import LithosClient
 
 
@@ -209,6 +210,45 @@ class TestDecodedBodies:
 
         with pytest.raises(LithosError, match="malformed_tool_response"):
             await client.list_notes_body(tags=["foo"], limit=10)
+
+
+def _edge_result(payload: dict[str, object]) -> mcp_types.CallToolResult:
+    return mcp_types.CallToolResult(
+        content=[mcp_types.TextContent(type="text", text=json.dumps(payload))]
+    )
+
+
+class TestEdgeUpsertRefusal:
+    """Lithos refuses an edge with its JSON error envelope, not a tool error."""
+
+    async def _upsert(self, payload: dict[str, object]) -> mcp_types.CallToolResult:
+        client = LithosClient(url="http://localhost:1234/sse")
+        client.call_tool = AsyncMock(  # type: ignore[method-assign]
+            return_value=_edge_result(payload)
+        )
+        return await client.edge_upsert(
+            from_id="note-a",
+            to_id="note-b",
+            type="related_to",
+            weight=0.9,
+            provenance_actor="influx-lcma-retrieve",
+        )
+
+    async def test_refused_edge_raises_lcma_error(self) -> None:
+        with pytest.raises(LCMAError, match="call_failed") as exc_info:
+            await self._upsert(
+                {
+                    "status": "error",
+                    "code": "agent_not_registered",
+                    "message": "Agent 'influx-lcma-retrieve' is not registered.",
+                }
+            )
+        assert exc_info.value.stage == "lithos_edge_upsert"
+        assert exc_info.value.detail.startswith("agent_not_registered: ")
+
+    async def test_stored_edge_returns_the_result(self) -> None:
+        result = await self._upsert({"status": "ok", "edge_id": "e-1"})
+        assert not result.isError
 
 
 class TestClassifySquatter:

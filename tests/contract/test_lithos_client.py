@@ -7,6 +7,7 @@ Exercises lazy-connect + reuse semantics (FR-MCP-2) and validates that
 from __future__ import annotations
 
 import json
+import logging
 import socket
 import threading
 import time
@@ -22,7 +23,13 @@ from influx.feedback import (
     build_negative_examples_block,
     fetch_rejection_titles,
 )
-from influx.lithos_client import LithosClient, WriteResult, write_status
+from influx.lithos_client import (
+    BUILTIN_AGENTS,
+    AgentIdentity,
+    LithosClient,
+    WriteResult,
+    write_status,
+)
 from tests._lithos_bodies import (
     cache_hit_body,
     cache_hit_json,
@@ -68,6 +75,10 @@ class FakeLithosServer:
         self.task_list_responses: list[str] = []
         self.task_claim_responses: list[str] = []
         self.task_update_responses: list[str] = []
+        # Override responses for lithos_agent_register, keyed by agent id.
+        self.agent_register_responses: dict[str, str] = {}
+        # Ids whose lithos_agent_register raises (an MCP tool error).
+        self.agent_register_raise_for: set[str] = set()
         # When True, lithos_retrieve raises to simulate unknown_tool (FR-LCMA-6).
         self.raise_on_retrieve: bool = False
         self._register_tools()
@@ -104,7 +115,9 @@ class FakeLithosServer:
                     {"id": id, "name": name, "type": type},
                 )
             )
-            return '{"registered": true}'
+            if id in server_self.agent_register_raise_for:
+                raise RuntimeError(f"register failed for {id}")
+            return server_self.agent_register_responses.get(id, '{"registered": true}')
 
         @self._mcp.tool(name="lithos_cache_lookup")
         async def lithos_cache_lookup(query: str = "", source_url: str = "") -> str:
@@ -419,6 +432,8 @@ def clear_fake_calls(fake_lithos_server: FakeLithosServer) -> None:
     fake_lithos_server.read_responses.clear()
     fake_lithos_server.cache_lookup_responses.clear()
     fake_lithos_server.list_responses.clear()
+    fake_lithos_server.agent_register_responses.clear()
+    fake_lithos_server.agent_register_raise_for.clear()
 
 
 # ── Construction validation ─────────────────────────────────────────
@@ -462,10 +477,13 @@ class TestConnectionLifecycle:
             assert not client.connected
             await client.call_tool("lithos_ping")
             assert client.connected
-            # agent_register fires on connect, then our ping.
-            assert len(fake_lithos_server.calls) == 2
-            assert fake_lithos_server.calls[0][0] == "lithos_agent_register"
-            assert fake_lithos_server.calls[1][0] == "lithos_ping"
+            # agent_register fires on connect (once per id), then our ping.
+            n = len(BUILTIN_AGENTS)
+            assert len(fake_lithos_server.calls) == n + 1
+            assert {c[0] for c in fake_lithos_server.calls[:n]} == {
+                "lithos_agent_register"
+            }
+            assert fake_lithos_server.calls[n][0] == "lithos_ping"
         finally:
             await client.close()
 
@@ -487,8 +505,8 @@ class TestConnectionLifecycle:
             # Second call reuses the same session (no reconnect).
             await client.call_tool("lithos_ping")
             assert client._session is session_after_first  # noqa: SLF001
-            # agent_register + 2 × ping = 3 total calls.
-            assert len(fake_lithos_server.calls) == 3
+            # One agent_register per id + 2 × ping.
+            assert len(fake_lithos_server.calls) == len(BUILTIN_AGENTS) + 2
         finally:
             await client.close()
 
@@ -505,11 +523,25 @@ class TestConnectionLifecycle:
 # ── Agent registration (FR-MCP-8, AC-05-G) ────────────────────────
 
 
-_EXPECTED_REGISTER_PAYLOAD = {
-    "id": "influx",
-    "name": "Influx Pipeline",
-    "type": "ingestion-pipeline",
-}
+# Every id Influx writes under, ``provenance_actor`` on edges included:
+# Lithos refuses writes by unregistered ids (``agent_not_registered``).
+_EXPECTED_REGISTER_PAYLOADS = [
+    {"id": "influx", "name": "Influx Pipeline", "type": "ingestion-pipeline"},
+    {
+        "id": "influx-lcma-retrieve",
+        "name": "Influx LCMA related_to edges",
+        "type": "ingestion-pipeline",
+    },
+    {
+        "id": "influx-tier3-builds-on",
+        "name": "Influx Tier 3 builds_on edges",
+        "type": "ingestion-pipeline",
+    },
+]
+
+
+def _register_payloads(server: FakeLithosServer) -> list[dict[str, Any]]:
+    return [c[1] for c in server.calls if c[0] == "lithos_agent_register"]
 
 
 class TestAgentRegister:
@@ -521,16 +553,109 @@ class TestAgentRegister:
         fake_lithos_server: FakeLithosServer,
         clear_fake_calls: None,
     ) -> None:
-        """First tool-call triggers exactly one agent_register with correct payload."""
+        """First tool-call registers every built-in id once, with name and type."""
         client = LithosClient(url=fake_lithos_url)
         try:
             await client.call_tool("lithos_ping")
 
-            register_calls = [
-                c for c in fake_lithos_server.calls if c[0] == "lithos_agent_register"
+            assert _register_payloads(fake_lithos_server) == _EXPECTED_REGISTER_PAYLOADS
+        finally:
+            await client.close()
+
+    async def test_registers_extra_agents_after_builtin_ones(
+        self,
+        fake_lithos_url: str,
+        fake_lithos_server: FakeLithosServer,
+        clear_fake_calls: None,
+    ) -> None:
+        """A caller's own id (the inbox's ``agent_id``) is registered too."""
+        client = LithosClient(
+            url=fake_lithos_url,
+            extra_agents=(AgentIdentity("influx-inbox", "Influx Inbox"),),
+        )
+        try:
+            await client.call_tool("lithos_ping")
+
+            assert _register_payloads(fake_lithos_server) == [
+                *_EXPECTED_REGISTER_PAYLOADS,
+                {
+                    "id": "influx-inbox",
+                    "name": "Influx Inbox",
+                    "type": "ingestion-pipeline",
+                },
             ]
-            assert len(register_calls) == 1
-            assert register_calls[0][1] == _EXPECTED_REGISTER_PAYLOAD
+        finally:
+            await client.close()
+
+    async def test_extra_agent_repeating_a_builtin_id_registers_once(
+        self,
+        fake_lithos_url: str,
+        fake_lithos_server: FakeLithosServer,
+        clear_fake_calls: None,
+    ) -> None:
+        client = LithosClient(
+            url=fake_lithos_url,
+            extra_agents=(AgentIdentity("influx", "Something else"),),
+        )
+        try:
+            await client.call_tool("lithos_ping")
+
+            assert _register_payloads(fake_lithos_server) == _EXPECTED_REGISTER_PAYLOADS
+        finally:
+            await client.close()
+
+    async def test_refused_registration_is_logged_and_connection_kept(
+        self,
+        fake_lithos_url: str,
+        fake_lithos_server: FakeLithosServer,
+        clear_fake_calls: None,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """Lithos refusing one id (e.g. ``agent_id_case_mismatch``) must not
+        cut the connection; the refusal is logged with its code and message."""
+        fake_lithos_server.agent_register_responses["influx-lcma-retrieve"] = (
+            '{"status": "error", "code": "agent_id_case_mismatch", '
+            '"message": "use \'Influx-LCMA-Retrieve\'"}'
+        )
+        client = LithosClient(url=fake_lithos_url)
+        try:
+            with caplog.at_level(logging.WARNING, logger="influx.lithos_client"):
+                await client.call_tool("lithos_ping")
+
+            assert client.connected
+            assert len(_register_payloads(fake_lithos_server)) == len(BUILTIN_AGENTS)
+            refusals = [
+                r for r in caplog.records if "refused agent registration" in r.message
+            ]
+            assert len(refusals) == 1
+            assert "influx-lcma-retrieve" in refusals[0].message
+            assert "agent_id_case_mismatch" in refusals[0].message
+        finally:
+            await client.close()
+
+    async def test_register_tool_error_is_logged_as_a_refusal(
+        self,
+        fake_lithos_url: str,
+        fake_lithos_server: FakeLithosServer,
+        clear_fake_calls: None,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """A tool error on one id is reported like an envelope refusal and
+        the remaining ids are still registered."""
+        fake_lithos_server.agent_register_raise_for.add("influx")
+        client = LithosClient(url=fake_lithos_url)
+        try:
+            with caplog.at_level(logging.WARNING, logger="influx.lithos_client"):
+                await client.call_tool("lithos_ping")
+
+            assert client.connected
+            assert len(_register_payloads(fake_lithos_server)) == len(BUILTIN_AGENTS)
+            refusals = [
+                r for r in caplog.records if "refused agent registration" in r.message
+            ]
+            assert [r.message.split(":")[0] for r in refusals] == [
+                "Lithos refused agent registration id=influx"
+            ]
         finally:
             await client.close()
 
@@ -558,26 +683,20 @@ class TestAgentRegister:
         fake_lithos_server: FakeLithosServer,
         clear_fake_calls: None,
     ) -> None:
-        """SSE drop + reconnect triggers a second agent_register call."""
+        """SSE drop + reconnect registers every id again (a reset Lithos may
+        have lost them)."""
         client = LithosClient(url=fake_lithos_url)
         try:
-            # First connection — one register.
             await client.call_tool("lithos_ping")
-            register_calls = [
-                c for c in fake_lithos_server.calls if c[0] == "lithos_agent_register"
-            ]
-            assert len(register_calls) == 1
+            assert _register_payloads(fake_lithos_server) == _EXPECTED_REGISTER_PAYLOADS
 
             # Simulate SSE drop + reconnect.
             await client.reconnect()
 
-            register_calls = [
-                c for c in fake_lithos_server.calls if c[0] == "lithos_agent_register"
+            assert _register_payloads(fake_lithos_server) == [
+                *_EXPECTED_REGISTER_PAYLOADS,
+                *_EXPECTED_REGISTER_PAYLOADS,
             ]
-            assert len(register_calls) == 2
-            # Both calls carry identical payload.
-            assert register_calls[0][1] == _EXPECTED_REGISTER_PAYLOAD
-            assert register_calls[1][1] == _EXPECTED_REGISTER_PAYLOAD
         finally:
             await client.close()
 

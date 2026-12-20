@@ -11,6 +11,11 @@ import re
 from typing import TYPE_CHECKING, Any
 
 from influx.dedup import cache_hit_document
+from influx.lithos_client import (
+    LCMA_RETRIEVE_AGENT,
+    PIPELINE_AGENT,
+    TIER3_BUILDS_ON_AGENT,
+)
 from influx.telemetry import current_run_id, get_tracer
 
 if TYPE_CHECKING:
@@ -193,7 +198,7 @@ async def after_write(
         body = await client.retrieve_body(
             query=query,
             limit=5,
-            agent_id="influx",
+            agent_id=PIPELINE_AGENT.id,
             task_id=run_task_id,
             tags=[f"profile:{profile}"],
         )
@@ -236,7 +241,7 @@ async def after_write(
             type="related_to",
             weight=score,
             namespace="influx",
-            provenance_actor="influx-lcma-retrieve",
+            provenance_actor=LCMA_RETRIEVE_AGENT.id,
             provenance_type="lcma_retrieve",
             evidence={
                 "kind": "lithos_retrieve",
@@ -362,7 +367,7 @@ async def resolve_builds_on(
             type="builds_on",
             weight=1.0,
             namespace="influx",
-            provenance_actor="influx-tier3-builds-on",
+            provenance_actor=TIER3_BUILDS_ON_AGENT.id,
             provenance_type="tier3_extraction",
             evidence={"kind": "tier3_builds_on_extraction"},
         )

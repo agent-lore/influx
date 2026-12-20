@@ -44,6 +44,7 @@ from influx.inbox_overrides import (
     effective_thresholds,
     parse_inbox_overrides,
 )
+from influx.lithos_client import BUILTIN_AGENTS
 from influx.run import RunOutcome
 from influx.source import Candidate, ScoredCandidate
 from influx.sources.inbox import InboxAcquisition
@@ -2306,3 +2307,23 @@ async def test_tier_achieved_ignores_a_later_profile_that_wrote_nothing() -> Non
 
     override = client.updated[0][1]["inbox_result"]["override"]
     assert override["tier_achieved"] == "full"
+
+
+# ── Agent registration (Lithos refuses writes by unregistered ids) ─
+
+
+def test_inbox_client_registers_the_configured_agent_id() -> None:
+    """The inbox claims, updates and completes as ``[inbox] agent_id``; its
+    client must register that id on connect, or Lithos refuses every call
+    with ``agent_not_registered``."""
+    config = _inbox_config(agent_id="influx-inbox-staging")
+    tick = InboxTick(
+        config=config, coordinator=Coordinator(), probe_loop=None, ledger=None
+    )
+
+    client = tick._make_client()  # noqa: SLF001
+
+    registered = {a.id for a in client.agents}
+    assert "influx-inbox-staging" in registered
+    # The Runs it dispatches write as the pipeline ids, registered too.
+    assert {a.id for a in BUILTIN_AGENTS} <= registered

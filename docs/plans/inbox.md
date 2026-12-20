@@ -478,6 +478,8 @@ No structural change. Inbox per-Profile Runs appear with `kind="inbox"` alongsid
 
 InboxTick-side `LithosClient.task_*` calls (list, claim, update, complete) MUST use `agent="influx-inbox"`. Distinct from `agent="influx"` used by scheduled-Run task tracking. Distinguishability keeps inbox task activity separate from scheduled-Run task tracking in Lithos's per-agent audit and LCMA learning loop. (The inbox sends no retrieval feedback itself — §7.2.)
 
+Lithos refuses writes by an unregistered agent id, so the inbox's `LithosClient` registers `agent_id` on every connection alongside the pipeline ids (SPECIFICATION §10.1), and config loading rejects an `agent_id` that is not a Lithos agent id (kebab-case, at most 64 characters).
+
 ---
 
 ## 14. Configuration summary

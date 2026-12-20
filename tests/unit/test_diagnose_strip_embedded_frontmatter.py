@@ -160,7 +160,7 @@ def _patch_runtime(client: MagicMock) -> Any:
     """Context-manager bundle of patches every cmd test needs."""
     return patch.multiple(
         _DIAGNOSE,
-        _make_lithos_client=lambda url: client,
+        _make_lithos_client=lambda url, **_: client,
         _load_env=lambda env: {},
         _read_lithos_url=lambda args, env: "http://stub.lithos/sse",
         _ensure_project_runtime_or_reexec=lambda: None,
@@ -458,7 +458,7 @@ class TestCmdStripEmbeddedFrontmatter:
 
         patches = patch.multiple(
             _DIAGNOSE,
-            _make_lithos_client=lambda url: client,
+            _make_lithos_client=lambda url, **_: client,
             _load_env=lambda env: {},
             _read_lithos_url=lambda args, env: "http://stub.lithos/sse",
             _ensure_project_runtime_or_reexec=lambda: None,
@@ -482,7 +482,7 @@ class TestCmdStripEmbeddedFrontmatter:
 
         patches = patch.multiple(
             _DIAGNOSE,
-            _make_lithos_client=lambda url: client,
+            _make_lithos_client=lambda url, **_: client,
             _load_env=lambda env: {},
             _read_lithos_url=lambda args, env: "http://stub.lithos/sse",
             _ensure_project_runtime_or_reexec=lambda: None,

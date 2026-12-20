@@ -157,7 +157,7 @@ def _patch_runtime(client: MagicMock) -> Any:
     """Context-manager bundle of the patches every cmd_rewrite test needs."""
     return patch.multiple(
         _DIAGNOSE,
-        _make_lithos_client=lambda url: client,
+        _make_lithos_client=lambda url, **_: client,
         _load_env=lambda env: {},
         _read_lithos_url=lambda args, env: "http://stub.lithos/sse",
         _ensure_project_runtime_or_reexec=lambda: None,
@@ -615,7 +615,7 @@ class TestCorpusScanFlagWiring:
         args = _make_args(corpus_scan=True)
         with patch.multiple(
             _DIAGNOSE,
-            _make_lithos_client=lambda url: client,
+            _make_lithos_client=lambda url, **_: client,
             _load_env=lambda env: {"LITHOS_KNOWLEDGE_PATH": str(tmp_path.parent)},
             _resolve_corpus_articles_path=lambda env: tmp_path,
             _read_lithos_url=lambda args, env: "http://stub.lithos/sse",
@@ -653,7 +653,7 @@ class TestCorpusScanFlagWiring:
         args = _make_args(corpus_scan=True)
         with patch.multiple(
             _DIAGNOSE,
-            _make_lithos_client=lambda url: client,
+            _make_lithos_client=lambda url, **_: client,
             _load_env=lambda env: {"LITHOS_KNOWLEDGE_PATH": str(tmp_path.parent)},
             _resolve_corpus_articles_path=lambda env: tmp_path,
             _read_lithos_url=lambda args, env: "http://stub.lithos/sse",
