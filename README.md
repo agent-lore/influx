@@ -131,8 +131,9 @@ uv run pytest tests/ -q
 ```
 
 After changing code or models, regenerate the architecture docs (component
-diagram, domain model, metrics, and per-component pages under
-[`docs/generated/`](docs/generated/README.md)):
+diagram, domain model, and per-component pages under
+[`docs/generated/`](docs/generated/README.md); the metrics snapshot is measured
+into the git-ignored `.guardrail/`, never committed):
 
 ```bash
 make diagrams   # = pytest tests/guardrail/ -q; commit the result

@@ -7,6 +7,8 @@ import importlib.metadata
 import json
 from typing import Any
 
+from scripts.measure import kit_version
+
 from tests.guardrail._common import (
     LANGUAGE,
     REPO_ROOT,
@@ -32,10 +34,8 @@ def measurement() -> dict:
     }
     tools = ["grimp", "networkx"] if LANGUAGE == "python" else ["lizard", "networkx"]
     return {
-        "analyzer_version": (REPO_ROOT / "tests/guardrail/KIT_VERSION")
-        .read_text()
-        .strip(),
-        "definitions": {"structure": 1, "complexity": 1, "test_volume": 2},
+        "analyzer_version": kit_version(),
+        "definitions": {"structure": 1, "complexity": 1, "test_volume": 3},
         "language": LANGUAGE,
         "config_hash": digest(arch),
         "source_hash": digest(sources),
@@ -47,6 +47,7 @@ def measurement() -> dict:
             else [".h", ".hpp", ".c", ".cc", ".cpp"],
             "test_exclusions": [
                 "tests/guardrail",
+                "tests/test_measure.py",
                 "tests/test_metrics_diff.py",
                 "tests/test_metrics_history.py",
                 "tests/test_quality.py",
