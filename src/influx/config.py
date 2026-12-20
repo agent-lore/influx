@@ -61,12 +61,25 @@ __all__ = [
     "TelemetryConfig",
     # Config loading API
     "find_config_path",
+    "is_lithos_agent_id",
     "load_config",
 ]
 
 # Validation-context key: ``False`` skips checks that a configured directory
 # exists on this machine (see ``load_config(check_host_paths=...)``).
 _CHECK_HOST_PATHS = "check_host_paths"
+
+# Lithos's agent-id rule: kebab-case, at most 64 characters.  Lithos refuses
+# a new id that breaks it (``invalid_agent_id``).
+_LITHOS_AGENT_ID_RE = re.compile(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?")
+_LITHOS_AGENT_ID_MAX_LENGTH = 64
+
+
+def is_lithos_agent_id(agent_id: str) -> bool:
+    """True when Lithos accepts *agent_id* as a new agent id."""
+    return len(agent_id) <= _LITHOS_AGENT_ID_MAX_LENGTH and bool(
+        _LITHOS_AGENT_ID_RE.fullmatch(agent_id)
+    )
 
 
 # ══════════════════════════════════════════════════════════════════════
@@ -157,6 +170,19 @@ class InboxConfig(BaseModel):
             raise ConfigError(
                 f"inbox.poll_cron is not a valid cron expression: {v!r}"
             ) from exc
+        return v
+
+    @field_validator("agent_id")
+    @classmethod
+    def _valid_agent_id(cls, v: str) -> str:
+        # Every claim/update/complete goes out under this id, and Lithos
+        # refuses a malformed one: fail at boot, not on every tick.
+        if not is_lithos_agent_id(v):
+            raise ConfigError(
+                f"inbox.agent_id {v!r} is not a Lithos agent id: use lowercase "
+                f"letters, digits and hyphens, starting and ending with a letter "
+                f"or digit, at most {_LITHOS_AGENT_ID_MAX_LENGTH} characters"
+            )
         return v
 
     @field_validator("max_items_per_tick")

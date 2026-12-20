@@ -14,8 +14,9 @@ if the file is not already under it, copies it in under a deterministic
 ``<sha256-prefix>-<basename>`` name (the original is never moved/deleted);
 the ``local_path`` sent is always the in-``pdf_root`` path.
 
-Write-only against Lithos (one ``lithos_task_create`` MCP call); it makes
-no calls to the Influx service itself.
+Write-only against Lithos (it registers its agent id, then makes one
+``lithos_task_create`` MCP call); it makes no calls to the Influx service
+itself.
 """
 
 from __future__ import annotations
@@ -33,6 +34,10 @@ from pathlib import Path
 from typing import Any
 
 _TASK_TAG = "influx:inbox"
+# The Lithos agent id the task is created under.  Lithos refuses writes by an
+# unregistered id, and ``manual:<user>`` (the default ``--submitted-by``) is
+# not an agent id at all; the submitter is recorded in ``submitted_by``.
+_SUBMIT_AGENT = "influx-inbox-submit"
 _SOURCE_TAG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,31}$")
 # An http(s) URL → kind="url".  Any other URI scheme (file:, ftp:, mailto:,
 # data:, …) on a value that is not an existing file is rejected as not-http;
@@ -157,10 +162,20 @@ def _stage_pdf_into_root(path: Path, pdf_root: Path, *, copy: bool) -> Path:
     return dest
 
 
-async def _submit(lithos_url: str, body: dict[str, Any]) -> str:
-    from influx.lithos_client import LithosClient
+def _make_client(lithos_url: str) -> Any:
+    """A ``LithosClient`` that registers :data:`_SUBMIT_AGENT` on connect."""
+    from influx.lithos_client import AgentIdentity, LithosClient
 
-    client = LithosClient(url=lithos_url)
+    return LithosClient(
+        url=lithos_url,
+        extra_agents=(
+            AgentIdentity(_SUBMIT_AGENT, "Influx inbox submit script", "operator-tool"),
+        ),
+    )
+
+
+async def _submit(lithos_url: str, body: dict[str, Any]) -> str:
+    client = _make_client(lithos_url)
     try:
         result = await client.task_create_body(
             title=body["title"],
@@ -308,7 +323,7 @@ def main(argv: list[str] | None = None) -> int:
 
     body = {
         "title": f"Influx inbox: {label}",
-        "agent": args.submitted_by,
+        "agent": _SUBMIT_AGENT,
         "tags": [_TASK_TAG],
         "metadata": metadata,
     }

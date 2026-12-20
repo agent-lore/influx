@@ -85,6 +85,10 @@ def _calls_by_tool(
     return [args for name, args in calls if name == tool]
 
 
+def _registered_ids(calls: list[tuple[str, dict[str, Any]]]) -> set[str]:
+    return {args["id"] for name, args in calls if name == "lithos_agent_register"}
+
+
 # ── Fixtures ──────────────────────────────────────────────────────
 
 
@@ -344,6 +348,8 @@ class TestAfterWriteEdgeWiring:
         assert edge_calls[0]["weight"] == 0.85
         assert edge_calls[0]["namespace"] == "influx"
         assert edge_calls[0]["provenance_actor"] == "influx-lcma-retrieve"
+        # Lithos checks provenance_actor as the agent: it must be registered.
+        assert "influx-lcma-retrieve" in _registered_ids(fake_lithos.calls)
         assert edge_calls[0]["provenance_type"] == "lcma_retrieve"
 
         # Verify the result carries related_in_lithos for webhook digest.
@@ -497,6 +503,8 @@ class TestBuildsOnResolver:
         assert builds_on_edges[0]["weight"] == 1.0
         assert builds_on_edges[0]["namespace"] == "influx"
         assert builds_on_edges[0]["provenance_actor"] == "influx-tier3-builds-on"
+        # Lithos checks provenance_actor as the agent: it must be registered.
+        assert "influx-tier3-builds-on" in _registered_ids(fake_lithos.calls)
         assert builds_on_edges[0]["provenance_type"] == "tier3_extraction"
 
     def test_cache_miss_produces_no_builds_on_edge(

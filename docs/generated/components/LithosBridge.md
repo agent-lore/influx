@@ -15,7 +15,7 @@ Renders CanonicalNotes and is the write-mostly MCP/SSE client to Lithos (WriteRe
 | `influx.dedup` | S | 0 | 6 |
 | `influx.lcma` | M | 0 | 4 |
 | `influx.lcma_wiring` | S | 2 | 1 |
-| `influx.lithos_client` | XL | 3 | 1 |
+| `influx.lithos_client` | XL | 4 | 1 |
 | `influx.note_merge` | S | 1 | 1 |
 | `influx.notes` | S | 1 | 4 |
 | `influx.renderer` | M | 2 | 6 |
@@ -70,6 +70,7 @@ Renders CanonicalNotes and is the write-mostly MCP/SSE client to Lithos (WriteRe
 - def `write_status` — Return the outcome of a decoded ``lithos_write`` response.
 - class `WriteResult` — Result of a ``write_note`` call after envelope handling (FR-MCP-7).
 - class `SquatterClassification` — Outcome of inspecting the doc that owns a colliding slug (#31).
+- class `AgentIdentity` — An agent id Influx writes under, as it registers it with Lithos.
 - class `LithosClient` — Lazy-connecting SSE-backed MCP client for Lithos.
 
 ### `influx.note_merge`

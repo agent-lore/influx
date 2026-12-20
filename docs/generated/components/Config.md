@@ -11,7 +11,7 @@ Pydantic config schema / loading, health probes, slug generation, and prompt tem
 
 | Module | Size | Classes | Functions |
 |---|---|---:|---:|
-| `influx.config` | L | 25 | 2 |
+| `influx.config` | L | 25 | 3 |
 | `influx.llm_request` | S | 1 | 3 |
 | `influx.probes` | M | 3 | 0 |
 | `influx.prompts` | XS | 0 | 3 |
@@ -20,6 +20,7 @@ Pydantic config schema / loading, health probes, slug generation, and prompt tem
 ## Public API
 
 ### `influx.config`
+- def `is_lithos_agent_id` — True when Lithos accepts *agent_id* as a new agent id.
 - class `InfluxSectionConfig` — ``[influx]`` top-level settings.
 - class `ScheduleConfig` — ``[schedule]`` cron schedule for ingestion runs.
 - class `InboxConfig` — ``[inbox]`` manual-submission inbox settings.

@@ -449,7 +449,9 @@ enabled = false                 # opt in to register the influx-inbox-tick job
 poll_cron = "*/5 * * * *"       # how often to poll for pending InboxTasks
 timezone = "UTC"
 max_items_per_tick = 20         # cap on items claimed+processed per tick
-agent_id = "influx-inbox"       # agent id used for task claim/update/complete
+agent_id = "influx-inbox"       # Lithos agent id for task claim/update/complete:
+                                # kebab-case, at most 64 chars; registered on connect
+                                # as "Influx Inbox", so use an id Influx owns
 # task_tag is the fixed protocol constant "influx:inbox" (not tunable)
 # When *every* profile's filter call fails for an item (LLM slot outage —
 # HTTP 402/5xx, network) the item has no verdict: it is deferred with

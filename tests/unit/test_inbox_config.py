@@ -54,6 +54,22 @@ def test_poll_cron_accepts_valid_cron() -> None:
     InboxConfig(poll_cron="*/10 * * * *")  # no raise
 
 
+@pytest.mark.parametrize(
+    "agent_id",
+    ["Influx-Inbox", "influx_inbox", "manual:dns", "-influx", "influx-", "x" * 65],
+)
+def test_agent_id_must_be_a_lithos_agent_id(agent_id: str) -> None:
+    """Lithos refuses a malformed new id (``invalid_agent_id``), so every
+    inbox claim/update/complete would fail: refuse it at boot instead."""
+    with pytest.raises(ConfigError, match="inbox.agent_id"):
+        InboxConfig(agent_id=agent_id)
+
+
+@pytest.mark.parametrize("agent_id", ["influx-inbox", "influx-inbox-staging", "a1"])
+def test_agent_id_accepts_kebab_case(agent_id: str) -> None:
+    assert InboxConfig(agent_id=agent_id).agent_id == agent_id
+
+
 def test_max_items_per_tick_must_be_positive() -> None:
     with pytest.raises(ConfigError, match="max_items_per_tick must be >= 1"):
         InboxConfig(max_items_per_tick=0)

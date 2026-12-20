@@ -55,7 +55,7 @@ from influx.inbox_overrides import (
     parse_inbox_overrides,
     tier_achieved,
 )
-from influx.lithos_client import LithosClient
+from influx.lithos_client import AgentIdentity, LithosClient
 from influx.notes import parse_note, parse_profile_relevance
 from influx.run import ItemProvider, RunOutcome, RunPlan
 from influx.run_service import RunService
@@ -552,9 +552,11 @@ class InboxTick:
     def _make_client(self) -> LithosClient:
         if self.client_factory is not None:
             return self.client_factory()
+        # The tick claims, updates and completes as ``[inbox] agent_id``.
         return LithosClient(
             url=self.config.lithos.url,
             transport=self.config.lithos.transport,
+            extra_agents=(AgentIdentity(self.config.inbox.agent_id, "Influx Inbox"),),
         )
 
     async def execute(self) -> None:

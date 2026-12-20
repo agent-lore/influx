@@ -194,6 +194,9 @@ def _have_docker() -> bool:
 
 _SINCE_DAYS_RE = re.compile(r"^\s*(\d+)\s*d\s*$", re.IGNORECASE)
 
+# The script's own Lithos agent id: the default ``--agent`` for writes.
+_DIAGNOSE_AGENT = "influx-diagnose"
+
 
 def _normalise_since(since: str | None) -> str | None:
     """Translate ``Nd`` (days) into ``(N*24)h`` for ``docker logs --since``.
@@ -754,9 +757,17 @@ def _make_lithos_client(url: str) -> Any:
     read-only paths that ``_ensure_project_runtime_or_reexec`` re-execs
     for.
     """
-    from influx.lithos_client import LithosClient
+    from influx.lithos_client import AgentIdentity, LithosClient
 
-    return LithosClient(url=url)
+    # The default ``--agent`` for deletes and rewrites; Lithos refuses writes
+    # by an unregistered id.  An operator's own ``--agent`` is theirs to
+    # register.
+    return LithosClient(
+        url=url,
+        extra_agents=(
+            AgentIdentity(_DIAGNOSE_AGENT, "Influx diagnose", "operator-tool"),
+        ),
+    )
 
 
 def _squatters_from_id_list(ids: Iterable[str]) -> dict[str, dict[str, Any]]:
@@ -2619,10 +2630,11 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_squatters.add_argument(
         "--agent",
-        default="influx-diagnose",
+        default=_DIAGNOSE_AGENT,
         help=(
-            "agent name passed to lithos_delete for the audit trail "
-            "(default: influx-diagnose)"
+            "Lithos agent id passed to lithos_delete for the audit trail "
+            "(default: influx-diagnose, registered by this script; any other "
+            "id must already be registered with Lithos)"
         ),
     )
     p_squatters.add_argument(
@@ -2854,10 +2866,11 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_invalid.add_argument(
         "--agent",
-        default="influx-diagnose",
+        default=_DIAGNOSE_AGENT,
         help=(
-            "agent name passed to lithos_write for the audit trail "
-            "(default: influx-diagnose)"
+            "Lithos agent id passed to lithos_write for the audit trail "
+            "(default: influx-diagnose, registered by this script; any other "
+            "id must already be registered with Lithos)"
         ),
     )
     p_invalid.add_argument(

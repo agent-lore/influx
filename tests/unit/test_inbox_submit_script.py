@@ -38,7 +38,9 @@ def test_dry_run_prints_task_body_without_mcp(capsys: pytest.CaptureFixture) -> 
     assert rc == 0
     body = json.loads(capsys.readouterr().out)
     assert body["tags"] == ["influx:inbox"]
-    assert body["agent"] == "agent:test"
+    # The task is created by the script's own registered id; the human or
+    # agent behind it is ``submitted_by``, which need not be an agent id.
+    assert body["agent"] == "influx-inbox-submit"
     assert body["title"] == f"Influx inbox: {_URL}"
     assert body["metadata"] == {
         "kind": "url",
@@ -329,3 +331,19 @@ def test_overrides_absent_by_default(capsys: pytest.CaptureFixture) -> None:
 def test_unknown_tier_rejected_by_argparse() -> None:
     with pytest.raises(SystemExit):
         _SUBMIT.main([_URL, "--dry-run", "--tier", "deep"])
+
+
+def test_default_submitter_is_not_sent_as_the_lithos_agent(
+    capsys: pytest.CaptureFixture,
+) -> None:
+    """``manual:<user>`` is no Lithos agent id (``invalid_agent_id``)."""
+    assert _SUBMIT.main([_URL, "--dry-run"]) == 0
+    body = json.loads(capsys.readouterr().out)
+    assert body["metadata"]["submitted_by"].startswith("manual:")
+    assert body["agent"] == "influx-inbox-submit"
+
+
+def test_submit_client_registers_the_script_agent() -> None:
+    """The script's client registers the id it creates tasks as."""
+    client = _SUBMIT._make_client("http://localhost:0/sse")
+    assert "influx-inbox-submit" in {a.id for a in client.agents}

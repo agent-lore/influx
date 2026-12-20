@@ -16,7 +16,7 @@ import dataclasses
 import json
 import logging
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from contextlib import AsyncExitStack
 from typing import Any
 from urllib.parse import urlparse
@@ -418,6 +418,52 @@ def _merge_tags(existing_tags: list[str], new_tags: list[str]) -> list[str]:
 logger = logging.getLogger(__name__)
 
 
+@dataclasses.dataclass(frozen=True)
+class AgentIdentity:
+    """An agent id Influx writes under, as it registers it with Lithos."""
+
+    id: str
+    name: str
+    type: str = "ingestion-pipeline"
+
+
+# Lithos refuses a write by an unregistered id (``agent_not_registered``),
+# and ``lithos_edge_upsert`` checks ``provenance_actor`` as the agent, so
+# every id Influx writes under is registered on each new connection.
+PIPELINE_AGENT = AgentIdentity("influx", "Influx Pipeline")
+LCMA_RETRIEVE_AGENT = AgentIdentity(
+    "influx-lcma-retrieve", "Influx LCMA related_to edges"
+)
+TIER3_BUILDS_ON_AGENT = AgentIdentity(
+    "influx-tier3-builds-on", "Influx Tier 3 builds_on edges"
+)
+BUILTIN_AGENTS: tuple[AgentIdentity, ...] = (
+    PIPELINE_AGENT,
+    LCMA_RETRIEVE_AGENT,
+    TIER3_BUILDS_ON_AGENT,
+)
+
+
+def _registration_refusal(result: mcp_types.CallToolResult) -> str | None:
+    """Lithos's reason for refusing a ``lithos_agent_register``, else ``None``.
+
+    Only an explicit error counts: a tool error, or the error envelope
+    (``invalid_agent_id``, ``agent_id_case_mismatch``).
+    """
+    text = next(
+        (c.text for c in result.content if isinstance(c, mcp_types.TextContent)), ""
+    )
+    if result.isError:
+        return text or "tool error"
+    try:
+        body = json.loads(text)
+    except json.JSONDecodeError:
+        return None
+    if isinstance(body, dict) and body.get("status") == "error":
+        return f"{body.get('code', 'error')}: {body.get('message', '')}"
+    return None
+
+
 class LithosClient:
     """Lazy-connecting SSE-backed MCP client for Lithos.
 
@@ -429,7 +475,13 @@ class LithosClient:
     (FR-MCP-1).
     """
 
-    def __init__(self, *, url: str, transport: str = "sse") -> None:
+    def __init__(
+        self,
+        *,
+        url: str,
+        transport: str = "sse",
+        extra_agents: Sequence[AgentIdentity] = (),
+    ) -> None:
         if transport != "sse":
             raise ConfigError(
                 f"Unsupported LITHOS_MCP_TRANSPORT={transport!r}; "
@@ -438,23 +490,48 @@ class LithosClient:
         if not url:
             raise ConfigError("LITHOS_URL is required but empty")
         self._url = url
+        builtin_ids = {a.id for a in BUILTIN_AGENTS}
+        self._agents: tuple[AgentIdentity, ...] = (
+            *BUILTIN_AGENTS,
+            *(a for a in extra_agents if a.id not in builtin_ids),
+        )
         self._session: ClientSession | None = None
         self._exit_stack: AsyncExitStack | None = None
         self._connect_lock = asyncio.Lock()
 
-    # Agent identity sent on every (re-)connection (FR-MCP-8).
-    _AGENT_REGISTER_ARGS: dict[str, str] = {
-        "id": "influx",
-        "name": "Influx Pipeline",
-        "type": "ingestion-pipeline",
-    }
+    @property
+    def agents(self) -> tuple[AgentIdentity, ...]:
+        """The ids this client registers on every (re-)connection."""
+        return self._agents
+
+    async def _register_agents(self, session: ClientSession) -> None:
+        """Register every id in :attr:`agents` (FR-MCP-8).
+
+        Re-registering is idempotent and fills in a known id's name and
+        type.  A refusal (a malformed or case-variant id) is logged, not
+        raised: the connection stays usable, and writes under that id fail
+        with Lithos's own error.
+        """
+        for agent in self._agents:
+            result = await session.call_tool(
+                "lithos_agent_register",
+                {"id": agent.id, "name": agent.name, "type": agent.type},
+            )
+            refusal = _registration_refusal(result)
+            if refusal is None:
+                logger.info("Registered agent with Lithos (id=%s)", agent.id)
+            else:
+                logger.warning(
+                    "Lithos refused agent registration id=%s: %s", agent.id, refusal
+                )
 
     async def _ensure_connected(self) -> ClientSession:
         """Lazily establish the SSE connection on first use.
 
         On every new connection (including reconnects after an SSE drop),
-        ``lithos_agent_register`` is called automatically so Lithos knows
-        the agent identity (FR-MCP-8, AC-05-G).
+        ``lithos_agent_register`` is called for each id in :attr:`agents`
+        so Lithos knows every identity Influx writes under (FR-MCP-8,
+        AC-05-G).
         """
         if self._session is not None:
             return self._session
@@ -480,14 +557,9 @@ class LithosClient:
                 )
                 await session.initialize()
 
-                # Register with Lithos on every new connection (FR-MCP-8).
-                await session.call_tool(
-                    "lithos_agent_register", self._AGENT_REGISTER_ARGS
-                )
-                logger.info(
-                    "Registered agent with Lithos (id=%s)",
-                    self._AGENT_REGISTER_ARGS["id"],
-                )
+                # Register with Lithos on every new connection (FR-MCP-8):
+                # a reset Lithos may have lost the ids since the last one.
+                await self._register_agents(session)
 
                 self._exit_stack = stack
                 self._session = session

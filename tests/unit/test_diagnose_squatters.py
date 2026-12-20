@@ -744,3 +744,10 @@ class TestSquattersIdArgparse:
 # ``Iterable`` is imported here (not at module top) so the original
 # tests above keep their original import surface untouched.
 from collections.abc import Iterable  # noqa: E402
+
+
+def test_lithos_client_registers_the_default_diagnose_agent() -> None:
+    """``--agent`` defaults to ``influx-diagnose`` for deletes and rewrites;
+    Lithos refuses writes by an unregistered id, so the client registers it."""
+    client = _DIAGNOSE._make_lithos_client("http://localhost:0/sse")
+    assert "influx-diagnose" in {a.id for a in client.agents}
