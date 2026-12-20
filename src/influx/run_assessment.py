@@ -522,9 +522,10 @@ REASON_GUIDANCE: dict[str, tuple[Callable[[RunEvidence], str], str]] = {
     ),
     "filter_stall": (
         lambda e: f"fetched_total={e.fetched_total or 0}",
-        "this + prior scheduled run both fetched items but the filter rejected "
-        "all candidates — check profile description, filter prompt, or "
-        "min_score_in_results",
+        "this + prior scheduled run both fetched items but none reached ingest: "
+        "the filter rejected all candidates (check profile description, filter "
+        "prompt, min_score_in_results) or every one it accepted was already "
+        "stored (pre-acquire dedup hits_skipped; routine on arXiv no-release days)",
     ),
 }
 

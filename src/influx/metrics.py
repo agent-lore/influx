@@ -512,13 +512,16 @@ def ingestion_stalls() -> Any:
 
     ``reason="filter_stall"`` (#85): increments once per scheduled
     run that completes with ``fetched_total > 0 AND
-    sources_checked == 0`` (sources fetched normally and the LLM
-    filter ran cleanly but rejected every candidate) AND the
-    immediately prior scheduled run for the same profile also
-    matched that shape AND the profile has historically seen
-    ``sources_checked > 0`` within the recent ledger window.
-    Typical cause: profile description drift, filter prompt
-    regression, or a ``min_score_in_results`` set too high.
+    sources_checked == 0`` (sources fetched normally but no candidate
+    reached ingest) AND the immediately prior scheduled run for the
+    same profile also matched that shape AND the profile has
+    historically seen ``sources_checked > 0`` within the recent
+    ledger window.  Either the LLM filter rejected every candidate
+    (profile description drift, filter prompt regression, or a
+    ``min_score_in_results`` set too high), or the pre-acquire dedup
+    skipped every candidate it accepted as already stored: routine on
+    arXiv's no-release days, when the last release is fetched again
+    (#327).
 
     ``reason="filter_error"`` (#85, post-review): increments once per
     run (any kind, scheduled or otherwise) where the LLM filter

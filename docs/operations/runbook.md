@@ -95,11 +95,16 @@ Three quick signals, all read-only:
     flagged.
   - `filter_stall` (issue #85) — this and the prior scheduled run
     for the same profile both saw `fetched_total > 0` but
-    `sources_checked == 0` (sources fetched normally and the filter
-    ran cleanly but rejected every candidate) despite historical
-    non-zero inspections in the recent ledger window; typical cause
-    is profile description drift, filter prompt regression, or
-    `min_score_in_results` set too high.  Distinct from
+    `sources_checked == 0` (sources fetched normally but no
+    candidate reached ingest) despite historical non-zero
+    inspections in the recent ledger window.  Either the filter
+    rejected every candidate (profile description drift, filter
+    prompt regression, or `min_score_in_results` set too high), or
+    the pre-acquire dedup skipped every candidate it accepted as
+    already stored.  The second is routine on arXiv's no-release
+    days, when the last release is fetched again (#327); the run's
+    `pre-acquire dedup completed … hits_skipped=N` log line tells
+    the two apart.  Distinct from
     `fetch_stall`: routes operator attention to the filter, not the
     fetch path.  Distinct from `filter_error`: the scorer ran cleanly
     here.  Brand-new profiles are not flagged.
