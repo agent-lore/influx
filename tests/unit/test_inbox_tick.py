@@ -4,8 +4,8 @@ Exercises the novel orchestration logic with a lightweight fake
 ``LithosClient`` and patched seams (``acquire_inbox_bytes``, the filter
 scorer, ``build_filter_prompt``, ``dispatch_profile``):
 
-- happy path: list → claim → score → dispatch → update + complete with
-  ``cited_nodes`` and a structured ``inbox_result``;
+- happy path: list → claim → score → dispatch → update + complete with a
+  structured ``inbox_result`` naming the note (and no retrieval feedback);
 - filtered-out: no dispatch, terminal "filtered out" completion;
 - invalid submission / invalid source_tag: terminal error completion;
 - already-claimed task: skipped silently;
@@ -131,11 +131,10 @@ class FakeClient:
         task_id: str,
         agent: str,
         outcome: str | None = None,
-        cited_nodes: list[str] | None = None,
+        **feedback: Any,
     ) -> dict[str, Any]:
-        self.completed.append(
-            {"task_id": task_id, "outcome": outcome, "cited_nodes": cited_nodes}
-        )
+        # Recorded so tests can prove the inbox sends no retrieval feedback.
+        self.completed.append({"task_id": task_id, "outcome": outcome, **feedback})
         return {"status": "completed"}
 
     async def cache_lookup_by_url_body(self, *, source_url: str) -> dict[str, Any]:
@@ -236,7 +235,7 @@ def _tick(client: FakeClient, config: AppConfig | None = None) -> InboxTick:
     )
 
 
-async def test_happy_path_ingests_and_completes_with_cited_nodes() -> None:
+async def test_happy_path_ingests_and_records_note_id() -> None:
     client = FakeClient(tasks=[_task()], note_id="note-xyz")
     with (
         patch("influx.inbox.acquire_inbox_bytes", return_value=_acquisition()),
@@ -258,8 +257,11 @@ async def test_happy_path_ingests_and_completes_with_cited_nodes() -> None:
     assert len(client.completed) == 1
     done = client.completed[0]
     assert "ingested into 1 profile(s): alpha" in done["outcome"]
+    # Lithos drops cited_nodes without a retrieve receipt for this task, so
+    # the produced note is recorded in inbox_result, not sent as feedback.
+    assert "cited_nodes" not in done
     # note id comes from RunOutcome.written_note_ids (finding 6) …
-    assert done["cited_nodes"] == ["note-xyz"]
+    assert client.updated[0][1]["inbox_result"]["note_id"] == "note-xyz"
     # … with no post-dispatch recovery round-trip: only the cache-hit gate.
     assert client.cache_lookup_calls == 1
     # Structured inbox_result attached before completion.
@@ -281,7 +283,8 @@ async def test_filtered_out_does_not_dispatch() -> None:
 
     mock_dispatch.assert_not_called()
     assert "filtered out" in client.completed[0]["outcome"]
-    assert client.completed[0]["cited_nodes"] is None
+    assert "cited_nodes" not in client.completed[0]
+    assert client.updated[0][1]["inbox_result"]["note_id"] is None
     # #212: the filtered-out payload carries processing_time_ms like the
     # ingested/cache-hit payloads.
     assert "processing_time_ms" in client.updated[0][1]["inbox_result"]
@@ -338,8 +341,9 @@ async def test_skipped_run_reported_as_skipped_without_note_recovery() -> None:
     done = client.completed[0]
     assert "not ingested" in done["outcome"]
     assert "lithos_unhealthy" in done["outcome"]
-    # No write happened → no note-id recovery → empty cited_nodes.
-    assert done["cited_nodes"] is None
+    # No write happened → no note-id recovery → no note id recorded.
+    assert "cited_nodes" not in done
+    assert client.updated[0][1]["inbox_result"]["note_id"] is None
 
 
 async def test_invalid_source_tag_completes_terminally() -> None:
@@ -515,8 +519,8 @@ async def test_fans_out_to_all_clearing_profiles() -> None:
     assert done["outcome"].startswith("ingested into 3 profile(s):")
     per_profile = client.updated[0][1]["inbox_result"]["per_profile"]
     assert {p for p in per_profile if per_profile[p]["ingested"]} == {"a", "b", "c"}
-    # All profiles merge into one canonical note → single cited node.
-    assert done["cited_nodes"] == ["note-1"]
+    # All profiles merge into one canonical note → a single note id.
+    assert client.updated[0][1]["inbox_result"]["note_id"] == "note-1"
 
 
 async def test_below_threshold_profiles_excluded_and_top_score_reported() -> None:
@@ -720,7 +724,8 @@ async def test_cache_hit_replays_only_complement_profiles() -> None:
     assert [c.args[0] for c in mock_dispatch.call_args_list] == ["c"]
     outcome = client.completed[0]["outcome"]
     assert outcome == "cache_hit: existing note note-1; added 1 profile entry: c"
-    assert client.completed[0]["cited_nodes"] == ["note-1"]
+    assert "cited_nodes" not in client.completed[0]
+    assert client.updated[0][1]["inbox_result"]["note_id"] == "note-1"
 
 
 async def test_cache_hit_excludes_rejected_tag_profiles() -> None:
@@ -774,10 +779,11 @@ async def test_cache_hit_no_new_profiles_to_consider_skips_acquire() -> None:
     assert client.completed[0]["outcome"] == (
         "cache_hit: existing note note-1; no new profiles to consider"
     )
-    assert client.completed[0]["cited_nodes"] == ["note-1"]
+    assert "cited_nodes" not in client.completed[0]
     # Stable inbox_result shape even when acquisition is skipped.
     result = client.updated[0][1]["inbox_result"]
     assert result["cache_hit"] is True
+    assert result["note_id"] == "note-1"
     assert result["archive_path"] is None
     assert "processing_time_ms" in result
 
@@ -804,6 +810,9 @@ async def test_cache_hit_complement_scored_but_none_clear() -> None:
     assert client.completed[0]["outcome"] == (
         "cache_hit: existing note note-1; no new profiles matched"
     )
+    result = client.updated[0][1]["inbox_result"]
+    assert result["cache_hit"] is True
+    assert result["note_id"] == "note-1"
 
 
 async def test_cache_hit_unparseable_note_falls_back_to_all_profiles() -> None:
@@ -1039,7 +1048,8 @@ async def test_pdf_happy_path_ingests(tmp_path: Path) -> None:
     assert Path(mock_acquire.call_args.args[0]) == pdf.resolve()
     mock_dispatch.assert_called_once()
     assert "ingested into 1 profile(s): alpha" in client.completed[0]["outcome"]
-    assert client.completed[0]["cited_nodes"] == ["note-pdf"]
+    assert "cited_nodes" not in client.completed[0]
+    assert client.updated[0][1]["inbox_result"]["note_id"] == "note-pdf"
 
 
 async def test_pdf_relative_local_path_resolves_against_pdf_root(
@@ -1104,6 +1114,7 @@ async def test_pdf_dedup_cache_hit_no_new_profiles(tmp_path: Path) -> None:
     assert client.completed[0]["outcome"] == (
         "cache_hit: existing note note-1; no new profiles to consider"
     )
+    assert client.updated[0][1]["inbox_result"]["note_id"] == "note-1"
 
 
 async def test_pdf_too_large_completes_terminally(tmp_path: Path) -> None:
@@ -1450,8 +1461,9 @@ async def test_filter_unavailable_exhausted_completes_with_explicit_error() -> N
         "error: filter_unavailable after 3 attempt(s) (a, b filter failed)"
     )
     assert "filtered out" not in done["outcome"]
-    assert done["cited_nodes"] is None
+    assert "cited_nodes" not in done
     result = client.updated[-1][1]["inbox_result"]
+    assert result["note_id"] is None
     assert result["error"] == "filter_unavailable"
     assert result["attempts"] == 3
     assert result["cache_hit"] is False
@@ -1656,7 +1668,7 @@ async def test_cache_hit_complement_all_filters_error_defers() -> None:
     assert _retry_metadata(client)["attempts"] == 1
 
 
-async def test_cache_hit_filter_unavailable_exhausted_cites_existing_note() -> None:
+async def test_cache_hit_filter_unavailable_exhausted_records_existing_note() -> None:
     config = _inbox_config(filter_unavailable_max_retries=0)
     client = FakeClient(
         tasks=[_task()],
@@ -1678,8 +1690,10 @@ async def test_cache_hit_filter_unavailable_exhausted_cites_existing_note() -> N
     assert done["outcome"] == (
         "error: filter_unavailable after 1 attempt(s) (b filter failed)"
     )
-    assert done["cited_nodes"] == ["note-1"]
-    assert client.updated[-1][1]["inbox_result"]["cache_hit"] is True
+    assert "cited_nodes" not in done
+    result = client.updated[-1][1]["inbox_result"]
+    assert result["cache_hit"] is True
+    assert result["note_id"] == "note-1"
 
 
 async def test_filter_unavailable_update_and_release_failures_are_non_fatal() -> None:
@@ -1768,7 +1782,7 @@ async def test_force_dispatches_top_scorer_when_nothing_clears() -> None:
     assert _gates(call.kwargs["thresholds"]) == (6, 8, 9)
 
     done = client.completed[0]
-    assert done["cited_nodes"] == ["note-f"]
+    assert client.updated[0][1]["inbox_result"]["note_id"] == "note-f"
     assert done["outcome"] == (
         "ingested into 1 profile(s): b; forced: b (score 6 below threshold 7)"
     )
