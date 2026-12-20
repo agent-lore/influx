@@ -1,9 +1,8 @@
 """Unit tests for the inbox ``LithosClient`` task wrappers (Inbox v1 slice 1).
 
 Verifies arg-shaping + JSON decode for ``task_list`` / ``task_claim`` /
-``task_release`` / ``task_update`` and the new ``cited_nodes`` pass-through on
-``task_complete`` — mirroring the existing ``task_create`` wrapper
-semantics (decode via ``_result_json_dict``).
+``task_release`` / ``task_update`` / ``task_complete`` — mirroring the existing
+``task_create`` wrapper semantics (decode via ``_result_json_dict``).
 """
 
 from __future__ import annotations
@@ -93,7 +92,9 @@ async def test_task_update_shapes_args_and_decodes() -> None:
     }
 
 
-async def test_task_complete_passes_cited_nodes_when_present() -> None:
+async def test_task_complete_sends_no_retrieval_feedback() -> None:
+    """Influx never retrieves under the task it completes, so Lithos would
+    drop any ``cited_nodes`` it sent ("No receipt found")."""
     client = _client()
     client.call_tool = AsyncMock(  # type: ignore[method-assign]
         return_value=_tool_result({"status": "completed"})
@@ -102,20 +103,11 @@ async def test_task_complete_passes_cited_nodes_when_present() -> None:
         task_id="t1",
         agent="influx-inbox",
         outcome="ingested into 1 profile(s): alpha",
-        cited_nodes=["note-1"],
     )
     name, args = client.call_tool.call_args.args
     assert name == "lithos_task_complete"
-    assert args["cited_nodes"] == ["note-1"]
-    assert args["outcome"] == "ingested into 1 profile(s): alpha"
-
-
-async def test_task_complete_omits_cited_nodes_when_none() -> None:
-    """Scheduled-run callers (no cited_nodes) are unaffected — key omitted."""
-    client = _client()
-    client.call_tool = AsyncMock(  # type: ignore[method-assign]
-        return_value=_tool_result({"status": "completed"})
-    )
-    await client.task_complete_body(task_id="t1", agent="influx", outcome="success")
-    _name, args = client.call_tool.call_args.args
-    assert "cited_nodes" not in args
+    assert args == {
+        "task_id": "t1",
+        "agent": "influx-inbox",
+        "outcome": "ingested into 1 profile(s): alpha",
+    }

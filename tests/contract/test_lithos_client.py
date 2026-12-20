@@ -284,6 +284,8 @@ class FakeLithosServer:
             task_id: str = "",
             agent: str = "",
             outcome: str | None = None,
+            # Mirrors the real Lithos signature so tests can assert Influx
+            # never sends it (Lithos drops it without a retrieve receipt).
             cited_nodes: list[str] | None = None,
         ) -> str:
             calls.append(

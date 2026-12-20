@@ -178,6 +178,8 @@ def test_fanout_produces_one_inbox_ledger_entry_per_clearing_profile(
     inbox_complete = [c for c in complete_calls if c["agent"] == "influx-inbox"]
     assert len(inbox_complete) == 1
     assert "ingested into 3 profile(s)" in inbox_complete[0]["outcome"]
+    # No retrieval feedback on the wire: Lithos would drop it (no receipt).
+    assert inbox_complete[0]["cited_nodes"] is None
 
     # Each profile's entry names the note it wrote (Lithos returns ``id``).
     results = [
@@ -188,6 +190,8 @@ def test_fanout_produces_one_inbox_ledger_entry_per_clearing_profile(
     assert len(results) == 1
     note_ids = [results[0]["per_profile"][p]["note_id"] for p in _PROFILES]
     assert all(isinstance(n, str) and n.startswith("note-auto-") for n in note_ids)
+    # The canonical note is also recorded at the top level for submitters.
+    assert results[0]["note_id"] == note_ids[0]
 
 
 def test_local_pdf_fanout_with_synthetic_source_url(
