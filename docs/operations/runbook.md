@@ -83,17 +83,28 @@ Three quick signals, all read-only:
   - `fetch_stall` (issue #50) — this and the prior scheduled run
     for the same profile both saw `fetched_total == 0` (no source
     returned any items at all) despite historical non-zero fetches
-    in the recent ledger window; typical cause is too-narrow
-    `lookback_days` (nothing reached the fetch path) or an
-    upstream feed shape change.  Brand-new profiles are not
+    in the recent ledger window; typical cause is an upstream
+    feed shape change or outage.  A narrow arXiv `lookback_days`
+    no longer empties the fetch: the window is counted back from
+    the newest paper arXiv has announced, so on weekends and after
+    a holiday the last release comes back, is re-scored and is
+    skipped as duplicates (#327).  A frozen arXiv index therefore
+    no longer shows up as `fetch_stall`; look for the WARNING
+    `newest arXiv entry is N days old`, logged once the newest
+    paper is more than 7 days old.  Brand-new profiles are not
     flagged.
   - `filter_stall` (issue #85) — this and the prior scheduled run
     for the same profile both saw `fetched_total > 0` but
-    `sources_checked == 0` (sources fetched normally and the filter
-    ran cleanly but rejected every candidate) despite historical
-    non-zero inspections in the recent ledger window; typical cause
-    is profile description drift, filter prompt regression, or
-    `min_score_in_results` set too high.  Distinct from
+    `sources_checked == 0` (sources fetched normally but no
+    candidate reached ingest) despite historical non-zero
+    inspections in the recent ledger window.  Either the filter
+    rejected every candidate (profile description drift, filter
+    prompt regression, or `min_score_in_results` set too high), or
+    the pre-acquire dedup skipped every candidate it accepted as
+    already stored.  The second is routine on arXiv's no-release
+    days, when the last release is fetched again (#327); the run's
+    `pre-acquire dedup completed … hits_skipped=N` log line tells
+    the two apart.  Distinct from
     `fetch_stall`: routes operator attention to the filter, not the
     fetch path.  Distinct from `filter_error`: the scorer ran cleanly
     here.  Brand-new profiles are not flagged.
