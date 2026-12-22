@@ -71,16 +71,16 @@ Foundation  = ["Config", "Observability", "Schemas", "Common"]
 # findings. Budget changes require an explicit, reviewed edit to this file; lower
 # a threshold after improving the code where that protects a useful gain.
 #
-# Hold invariants and ceilings with headroom here — never a count pinned at
-# today's value, which every PR that moves it must edit. A new cross-component
-# dependency or a new/worsened over-threshold module is judged against the PR
-# base instead (see [review]); cross_component_edges and modules_over_800_lines
-# left this table with kit 1.7 for that reason.
+# A budget is a ratchet for a repository-wide count that no per-entity check
+# covers: it sits at today's count and is lowered as the count falls. Sizes and
+# counts of functions, modules and dependencies are not declared here: a new or
+# worsened over-threshold function/module, or a new cross-component dependency,
+# is a finding in the PR that introduces it (see [review]), and an accepted one
+# is one file under docs/architecture-exceptions/.
 # See [review], [policies], and docs/quality-guide.md.
 [budgets]
 component_cycles       = 3    # Common<->Config, a Core SCC, HttpApi<->Orchestration; goal: fewer
 module_cycles          = 3    # goal: 0
-max_module_lines       = 2000 # stop-loss; largest today is sources.arxiv at 1912
 cross_module_private_refs = 5   # measured 2026-07; extraction.html helpers x4, telemetry x1; goal: 0
 tests_private_imports     = 77  # 91->80 after 3b moved archive-identity tests onto the Source seam; 80->79 after c1196e30 retired the content-merge helper; 79->77 after efc53838 made the degraded-reason sets public on run_assessment (the meta-tests pin a contract, not an internal); direction: down
 
@@ -147,7 +147,6 @@ enforce_new_edges = false
 component_edge = "review"
 component_cycles = "invariant"
 module_cycles = "invariant"
-max_module_lines = "review"
 cross_module_private_refs = "invariant"
 tests_private_imports = "invariant"
 function_complexity = "review"

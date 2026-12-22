@@ -57,10 +57,11 @@ and optional gates on new/worsened findings and new cross-component dependencies
 each judged against the PR base. If keeping code together is clearer, add **one
 file** under `docs/architecture-exceptions/` (metric, target, reason, review, and a
 limit for numeric metrics) in the same PR — one file per exception, so parallel
-PRs never edit the same lines. `[budgets]` holds invariants and ceilings with
-headroom only: never pin a count at today's measured value. Never automatically
-raise budgets or bypass an invariant. Lower thresholds when that protects useful
-gains.
+PRs never edit the same lines. `[budgets]` holds ratchets: repository-wide counts
+that no per-entity check covers (cycles, private reaches across seams), set to
+today's count and lowered as it falls. What `[review]` judges per function,
+module or dependency is not a budget. Never automatically raise budgets or bypass
+an invariant.
 `enforce_new` is on: the `diagrams` CI job fails a PR that adds a function or
 module over a `[review]` threshold, or pushes an existing one across it, unless
 it carries an exception. `enforce_worsened` and `enforce_new_edges` are off, so
