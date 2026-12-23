@@ -13,14 +13,13 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from scripts.quality import policy_mode, render_report, report
+from scripts.quality import budget_state, policy_mode, render_report, report
 
 from tests.guardrail._common import LANGUAGE, load_architecture, with_header
 from tests.guardrail._metrics_toolkit import (
     COMPLEXITY_THRESHOLD,
     FUNCTION_LENGTH_THRESHOLD,
     GOD_MODULE_LINES,
-    budget_actual,
 )
 from tests.guardrail._private_access import DETAIL_CAP
 
@@ -36,7 +35,9 @@ def _budget_table(metrics: dict[str, Any], budgets: dict[str, int]) -> list[str]
         "Only invariant budgets block generation; review/context thresholds are "
         + "reported.",
         "Accepted budgets from `docs/architecture.toml [budgets]`, enforced in CI by",
-        "`tests/guardrail/test_metrics_budgets.py`. Headroom = budget - actual.",
+        "`tests/guardrail/test_metrics_budgets.py`. A budget is a ratchet: `held` at",
+        "the measured count is where it belongs, and `slack` means the count fell and",
+        "the budget should follow it down.",
         "",
         "Architectural invariants (dependency restrictions and prohibited cycles)",
         "require an explicit architecture decision to change. Size and complexity",
@@ -45,13 +46,15 @@ def _budget_table(metrics: dict[str, Any], budgets: dict[str, int]) -> list[str]
         "is clearer, adjust the relevant threshold and explain the design tradeoff",
         "in the same PR. Lower thresholds when that protects useful improvements.",
         "",
-        "| Metric | Actual | Budget | Headroom | Policy |",
-        "|---|---:|---:|---:|---|",
+        "| Metric | Actual | Budget | State | Policy |",
+        "|---|---:|---:|---|---|",
     ]
+    actuals = metrics.get("review", {}).get("actuals", {})
     for key in sorted(budgets):
-        actual = budget_actual(metrics, key)
+        actual = actuals.get(key)
         lines.append(
-            f"| `{key}` | {actual} | {budgets[key]} | {budgets[key] - actual} | "
+            f"| `{key}` | {'—' if actual is None else actual} | {budgets[key]} | "
+            + f"{budget_state(actual, budgets[key])} | "
             + f"{policy_mode(metrics.get('review', {}), key)} |"
         )
     return lines
@@ -66,7 +69,7 @@ def _component_table(metrics: dict[str, Any]) -> list[str]:
         "",
         "| Component | Modules | Lines | SLOC | Fan-in | Fan-out | Instability |"
         + " Max complexity | Functions > "
-        f"{COMPLEXITY_THRESHOLD} |",
+        + f"{COMPLEXITY_THRESHOLD} |",
         "|---|---:|---:|---:|---:|---:|---:|---|---:|",
     ]
     graph = metrics["graph"]["components"]
@@ -172,7 +175,7 @@ def _seams_section(metrics: dict[str, Any]) -> list[str]:
     lines = [
         "## Seams",
         "",
-        "Private-name reaches across module seams. Both counts can be pinned as",
+        "Private-name reaches across module seams. Both counts can be held as",
         "`[budgets]` ratchets (`cross_module_private_refs`, `tests_private_imports`).",
         "",
     ]
@@ -185,8 +188,44 @@ def _seams_section(metrics: dict[str, Any]) -> list[str]:
         f"- Cross-module private refs (src): **{s['cross_module_private_refs']}**"
     )
     _seam_details(lines, s["cross_module_private_detail"])
+    if s["internal_private_refs"] or s["module_errors"]:
+        lines.append(
+            "- Private names shared inside a declared multi-file module "
+            + f"(`[seams.modules]`), not counted: **{s['internal_private_refs']}**"
+        )
+        _seam_details(lines, s["internal_private_detail"])
+        lines.extend(
+            f"  - Declaration problem: {error}" for error in s["module_errors"]
+        )
     lines.append(f"- Tests importing src privates: **{s['tests_private_imports']}**")
     _seam_details(lines, s["tests_private_detail"])
+    return lines
+
+
+def _shape_section(metrics: dict[str, Any]) -> list[str]:
+    s = metrics["shape"]
+    lines = [
+        "## Shape",
+        "",
+        "What the size thresholds cannot see: code that is scattered, not big. Context",
+        "for review, never a finding: there is no threshold and no `[budgets]` key.",
+        "",
+    ]
+    if LANGUAGE == "python":
+        lines += [
+            "- Functions with one caller in the source tree: "
+            + f"**{s['single_caller_functions']}** of {s['functions_judged']} whose "
+            + "callers can be seen",
+            "- Functions that only forward their arguments: "
+            + f"**{s['forwarding_functions']}**",
+            f"- Longest parameter list: **{s['max_parameters']}**"
+            + f" (`{s['max_parameters_function']}`)",
+        ]
+    else:
+        lines.append("Functions are not scanned: callers are resolved for Python only.")
+    lines.append(
+        f"- Modules imported by one other module: **{s['single_importer_modules']}**"
+    )
     return lines
 
 
@@ -251,6 +290,7 @@ def render_metrics_md(metrics: dict[str, Any], budgets: dict[str, int]) -> str:
         _size_section(metrics),
         _complexity_section(metrics),
         _seams_section(metrics),
+        _shape_section(metrics),
         _summary_section(metrics),
     ]
     body = "\n\n".join("\n".join(section) for section in sections)
