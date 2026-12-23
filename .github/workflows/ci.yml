@@ -21,7 +21,42 @@ jobs:
 
       - run: uv sync --locked
 
-      - run: make check
+      - run: make lint
+
+      - run: make typecheck
+
+      # The tests, under coverage: evidence for whoever refactors a function
+      # next, never a gate. No step fails on a coverage figure.
+      - run: make coverage
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: coverage-evidence
+          path: .guardrail/coverage.json
+          include-hidden-files: true
+          if-no-files-found: error
+
+  # Attaches the counts to the mainline commit as a git note, where the
+  # guardrail hub reads them. Nothing is committed to the tree. This is the
+  # only job that may write to the repository, and it installs nothing: it
+  # runs the kit's script on the runner's own Python.
+  coverage-note:
+    name: Publish test coverage
+    if: github.event_name == 'push'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: coverage-evidence
+          path: .guardrail
+
+      - run: python3 scripts/coverage_evidence.py publish
 
   diagrams:
     runs-on: ubuntu-latest
