@@ -129,16 +129,17 @@ exclude_modules = [
 # analyzer and reports new or worsened over-threshold functions/modules and new
 # cross-component dependencies. `enforce_new` fails a PR that adds a finding: a
 # function or module over a threshold that was not over it at the PR base.
+# `enforce_new_edges` fails a PR that adds a dependency between two components,
+# until one file in docs/architecture-exceptions/ accepts it with a reason.
 # `enforce_worsened` stays off: nine modules are already over `module_lines`, so
-# it would fail any PR that adds a line to one of them. `enforce_new_edges` stays
-# off: a new cross-component dependency is reported for review, not blocked.
+# it would fail any PR that adds a line to one of them.
 [review]
 function_complexity = 10
 function_length = 75
 module_lines = 800
 enforce_new = true
 enforce_worsened = false
-enforce_new_edges = false
+enforce_new_edges = true
 
 # Dependency/cycle contracts remain invariants; size/count thresholds prompt review.
 # component_edge: a new cross-component dependency, judged against the PR base.

@@ -62,10 +62,12 @@ that no per-entity check covers (cycles, private reaches across seams), set to
 today's count and lowered as it falls. What `[review]` judges per function,
 module or dependency is not a budget. Never automatically raise budgets or bypass
 an invariant.
-`enforce_new` is on: the `diagrams` CI job fails a PR that adds a function or
-module over a `[review]` threshold, or pushes an existing one across it, unless
-it carries an exception. `enforce_worsened` and `enforce_new_edges` are off, so
-growth in code that is already over a threshold, and a new cross-component
-dependency, are reported in the job summary but do not fail the PR.
+`enforce_new` and `enforce_new_edges` are on: the `diagrams` CI job fails a PR
+that adds a function or module over a `[review]` threshold, pushes an existing
+one across it, or adds a dependency between two components, unless it carries
+an exception (for a dependency: metric `component_edge`, target
+`"Source -> Target"`, a reason and a review reference). `enforce_worsened` is
+off, so growth in code that is already over a threshold is reported in the job
+summary but does not fail the PR.
 Run `make metrics-diff CHECK=1` to run the same comparison locally.
 See `docs/quality-guide.md` for the migration and evidence contracts.
