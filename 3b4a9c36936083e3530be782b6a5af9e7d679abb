@@ -1,0 +1,8976 @@
+{
+ "files": {
+  "src/influx/__init__.py": {
+   "branches": [
+    0,
+    0
+   ],
+   "functions": {},
+   "lines": [
+    3,
+    3
+   ]
+  },
+  "src/influx/__main__.py": {
+   "branches": [
+    0,
+    2
+   ],
+   "functions": {},
+   "lines": [
+    0,
+    3
+   ]
+  },
+  "src/influx/archive_policy.py": {
+   "branches": [
+    58,
+    60
+   ],
+   "functions": {
+    "ArchivePolicy.should_attempt": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 210,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "ArchivePolicyRegistry.domains": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 325,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "ArchivePolicyRegistry.policy_for": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 307,
+     "lines": [
+      7,
+      7
+     ]
+    },
+    "build_registry": {
+     "branches": [
+      14,
+      16
+     ],
+     "line": 334,
+     "lines": [
+      17,
+      19
+     ]
+    },
+    "classify_failure_kind": {
+     "branches": [
+      26,
+      26
+     ],
+     "line": 480,
+     "lines": [
+      31,
+      31
+     ]
+    },
+    "default_registry": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 409,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "extract_domain": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 444,
+     "lines": [
+      6,
+      8
+     ]
+    },
+    "registry_from_config": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 421,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "tag_for_failure_kind": {
+     "branches": [
+      10,
+      10
+     ],
+     "line": 541,
+     "lines": [
+      11,
+      11
+     ]
+    }
+   },
+   "lines": [
+    114,
+    118
+   ]
+  },
+  "src/influx/audit_invalid_source.py": {
+   "branches": [
+    11,
+    12
+   ],
+   "functions": {
+    "AuditFinding.recommended_action": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 97,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "AuditFinding.recoverable": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 92,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "audit_notes": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 123,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "audit_one_note": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 102,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "format_audit_report": {
+     "branches": [
+      8,
+      8
+     ],
+     "line": 191,
+     "lines": [
+      20,
+      20
+     ]
+    },
+    "reconstruct_tags": {
+     "branches": [
+      1,
+      2
+     ],
+     "line": 132,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "tombstone_tags": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 172,
+     "lines": [
+      5,
+      5
+     ]
+    }
+   },
+   "lines": [
+    64,
+    64
+   ]
+  },
+  "src/influx/backfill.py": {
+   "branches": [
+    5,
+    8
+   ],
+   "functions": {
+    "validate_backfill_range": {
+     "branches": [
+      5,
+      8
+     ],
+     "line": 30,
+     "lines": [
+      12,
+      15
+     ]
+    }
+   },
+   "lines": [
+    16,
+    19
+   ]
+  },
+  "src/influx/canonical_note.py": {
+   "branches": [
+    86,
+    94
+   ],
+   "functions": {
+    "CanonicalNote.drop_sections": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 251,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "CanonicalNote.get_section": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 244,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "CanonicalNote.upsert_section": {
+     "branches": [
+      7,
+      8
+     ],
+     "line": 257,
+     "lines": [
+      15,
+      16
+     ]
+    },
+    "_drop_section": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 551,
+     "lines": [
+      9,
+      10
+     ]
+    },
+    "_has_title_heading": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 369,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_heading_line_re": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 171,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_section_span": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 713,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "_split_frontmatter": {
+     "branches": [
+      8,
+      10
+     ],
+     "line": 398,
+     "lines": [
+      15,
+      16
+     ]
+    },
+    "_split_sections": {
+     "branches": [
+      7,
+      8
+     ],
+     "line": 441,
+     "lines": [
+      17,
+      17
+     ]
+    },
+    "_split_title": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 427,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "_title_line_index": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 378,
+     "lines": [
+      7,
+      7
+     ]
+    },
+    "carry_forward_section": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 608,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "drop_tier2": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 575,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "drop_tier2_and_tier3": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 580,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "extract_section_body": {
+     "branches": [
+      7,
+      8
+     ],
+     "line": 588,
+     "lines": [
+      12,
+      12
+     ]
+    },
+    "find_user_notes_start": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 287,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "graft_user_notes": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 727,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "insert_full_text_section": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 519,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "insert_tier3_sections": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 544,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "insertion_point": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 503,
+     "lines": [
+      7,
+      7
+     ]
+    },
+    "parse": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 314,
+     "lines": [
+      7,
+      7
+     ]
+    },
+    "parse_lenient": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 342,
+     "lines": [
+      7,
+      7
+     ]
+    },
+    "render_profile_relevance_body": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 194,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "render_tier3_sections": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 526,
+     "lines": [
+      9,
+      9
+     ]
+    },
+    "replace_profile_relevance_section": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 656,
+     "lines": [
+      10,
+      10
+     ]
+    },
+    "serialize": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 474,
+     "lines": [
+      8,
+      8
+     ]
+    },
+    "split_user_notes": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 298,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "upsert_archive_path": {
+     "branches": [
+      7,
+      8
+     ],
+     "line": 631,
+     "lines": [
+      13,
+      13
+     ]
+    },
+    "upsert_section_text": {
+     "branches": [
+      7,
+      8
+     ],
+     "line": 678,
+     "lines": [
+      14,
+      15
+     ]
+    }
+   },
+   "lines": [
+    271,
+    275
+   ]
+  },
+  "src/influx/cascade.py": {
+   "branches": [
+    44,
+    44
+   ],
+   "functions": {
+    "Cascade._log_tier3_failure": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 528,
+     "lines": [
+      9,
+      9
+     ]
+    },
+    "Cascade._run_tier1": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 372,
+     "lines": [
+      12,
+      12
+     ]
+    },
+    "Cascade._run_tier2": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 427,
+     "lines": [
+      7,
+      7
+     ]
+    },
+    "Cascade._run_tier3": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 454,
+     "lines": [
+      10,
+      10
+     ]
+    },
+    "Cascade.enrich": {
+     "branches": [
+      26,
+      26
+     ],
+     "line": 204,
+     "lines": [
+      52,
+      52
+     ]
+    },
+    "_advance_on_counted": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 608,
+     "lines": [
+      9,
+      9
+     ]
+    },
+    "_classify_effective_tier": {
+     "branches": [
+      8,
+      8
+     ],
+     "line": 645,
+     "lines": [
+      9,
+      9
+     ]
+    },
+    "_classify_fallback_used": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 668,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "_text_tag_for": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 636,
+     "lines": [
+      5,
+      5
+     ]
+    }
+   },
+   "lines": [
+    180,
+    180
+   ]
+  },
+  "src/influx/config.py": {
+   "branches": [
+    74,
+    98
+   ],
+   "functions": {
+    "InboxConfig._backoff_cap_not_below_base": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 213,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "InboxConfig._non_negative_retries": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 197,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "InboxConfig._positive": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 190,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "InboxConfig._positive_backoff": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 207,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "InboxConfig._valid_agent_id": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 177,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "InboxConfig._valid_cron": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 163,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "InboxConfig._valid_pdf_root": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 226,
+     "lines": [
+      6,
+      7
+     ]
+    },
+    "NotificationWebhookConfig._notify_on_must_not_be_empty": {
+     "branches": [
+      1,
+      2
+     ],
+     "line": 396,
+     "lines": [
+      2,
+      3
+     ]
+    },
+    "NotificationWebhookConfig._url_must_be_http": {
+     "branches": [
+      1,
+      2
+     ],
+     "line": 385,
+     "lines": [
+      3,
+      4
+     ]
+    },
+    "NotificationWebhookConfig._validate_name": {
+     "branches": [
+      1,
+      2
+     ],
+     "line": 375,
+     "lines": [
+      2,
+      3
+     ]
+    },
+    "NotificationWebhookConfig._validate_type_specific_fields": {
+     "branches": [
+      13,
+      18
+     ],
+     "line": 404,
+     "lines": [
+      13,
+      18
+     ]
+    },
+    "NotificationsConfig._validate_unique_webhook_names": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 312,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "ProfileConfig._validate_profile_name": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 553,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "PromptEntryConfig._check_exactly_one_source": {
+     "branches": [
+      2,
+      4
+     ],
+     "line": 614,
+     "lines": [
+      3,
+      5
+     ]
+    },
+    "PromptsConfig._validate_prompt_keys": {
+     "branches": [
+      3,
+      6
+     ],
+     "line": 639,
+     "lines": [
+      7,
+      9
+     ]
+    },
+    "ResilienceConfig._non_negative": {
+     "branches": [
+      1,
+      2
+     ],
+     "line": 794,
+     "lines": [
+      2,
+      3
+     ]
+    },
+    "ResilienceConfig._positive_timeout": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 803,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "RssSourceEntry._name_must_slugify": {
+     "branches": [
+      1,
+      2
+     ],
+     "line": 514,
+     "lines": [
+      2,
+      3
+     ]
+    },
+    "RssSourceEntry._reject_unknown_fields": {
+     "branches": [
+      2,
+      4
+     ],
+     "line": 501,
+     "lines": [
+      5,
+      6
+     ]
+    },
+    "RssSourceEntry._url_must_be_http": {
+     "branches": [
+      1,
+      2
+     ],
+     "line": 524,
+     "lines": [
+      3,
+      4
+     ]
+    },
+    "ScheduleConfig._non_negative": {
+     "branches": [
+      1,
+      2
+     ],
+     "line": 118,
+     "lines": [
+      2,
+      3
+     ]
+    },
+    "_apply_env_overrides": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 907,
+     "lines": [
+      10,
+      10
+     ]
+    },
+    "_default_config_candidates": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 867,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_parse_bool_env": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 902,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_resolve_prompt_paths": {
+     "branches": [
+      6,
+      10
+     ],
+     "line": 947,
+     "lines": [
+      8,
+      13
+     ]
+    },
+    "_validate_prompts": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 964,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "_validate_provider_api_keys": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 931,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "find_config_path": {
+     "branches": [
+      8,
+      8
+     ],
+     "line": 876,
+     "lines": [
+      13,
+      13
+     ]
+    },
+    "is_lithos_agent_id": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 78,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "load_config": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 975,
+     "lines": [
+      18,
+      19
+     ]
+    }
+   },
+   "lines": [
+    385,
+    409
+   ]
+  },
+  "src/influx/coordinator.py": {
+   "branches": [
+    7,
+    8
+   ],
+   "functions": {
+    "Coordinator.__init__": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 42,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "Coordinator._do_acquire": {
+     "branches": [
+      1,
+      2
+     ],
+     "line": 65,
+     "lines": [
+      3,
+      4
+     ]
+    },
+    "Coordinator._get_lock": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 45,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "Coordinator.hold": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 88,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "Coordinator.is_busy": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 50,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "Coordinator.release": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 77,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "Coordinator.try_acquire": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 55,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "ProfileBusyError.__init__": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 29,
+     "lines": [
+      2,
+      2
+     ]
+    }
+   },
+   "lines": [
+    44,
+    45
+   ]
+  },
+  "src/influx/dedup.py": {
+   "branches": [
+    20,
+    20
+   ],
+   "functions": {
+    "arxiv_id_from_url": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 94,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "cache_hit_document": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 170,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "compose_dedup_query": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 60,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "first_sentence": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 43,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "same_source_reason": {
+     "branches": [
+      12,
+      12
+     ],
+     "line": 100,
+     "lines": [
+      15,
+      15
+     ]
+    },
+    "verify_cache_hit": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 140,
+     "lines": [
+      5,
+      5
+     ]
+    }
+   },
+   "lines": [
+    50,
+    50
+   ]
+  },
+  "src/influx/enrich.py": {
+   "branches": [
+    5,
+    8
+   ],
+   "functions": {
+    "_call_json_model": {
+     "branches": [
+      5,
+      8
+     ],
+     "line": 72,
+     "lines": [
+      20,
+      35
+     ]
+    },
+    "render_tier1_prompt": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 188,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "render_tier3_prompt": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 201,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "tier1_enrich": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 212,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "tier3_extract": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 270,
+     "lines": [
+      6,
+      6
+     ]
+    }
+   },
+   "lines": [
+    57,
+    72
+   ]
+  },
+  "src/influx/errors.py": {
+   "branches": [
+    10,
+    10
+   ],
+   "functions": {
+    "ExtractionError.__init__": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 135,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "LCMAError.__init__": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 74,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "LithosError.__init__": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 53,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "NetworkError.__init__": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 31,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "format_exception_for_ledger": {
+     "branches": [
+      10,
+      10
+     ],
+     "line": 95,
+     "lines": [
+      16,
+      16
+     ]
+    }
+   },
+   "lines": [
+    46,
+    46
+   ]
+  },
+  "src/influx/extraction/__init__.py": {
+   "branches": [
+    0,
+    0
+   ],
+   "functions": {},
+   "lines": [
+    0,
+    0
+   ]
+  },
+  "src/influx/extraction/article.py": {
+   "branches": [
+    23,
+    28
+   ],
+   "functions": {
+    "_clean_title": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 62,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "_og_title": {
+     "branches": [
+      5,
+      6
+     ],
+     "line": 51,
+     "lines": [
+      7,
+      7
+     ]
+    },
+    "_recover_html_title": {
+     "branches": [
+      5,
+      6
+     ],
+     "line": 71,
+     "lines": [
+      10,
+      10
+     ]
+    },
+    "extract_article": {
+     "branches": [
+      4,
+      6
+     ],
+     "line": 179,
+     "lines": [
+      9,
+      9
+     ]
+    },
+    "extract_article_from_html": {
+     "branches": [
+      9,
+      10
+     ],
+     "line": 102,
+     "lines": [
+      15,
+      15
+     ]
+    }
+   },
+   "lines": [
+    75,
+    75
+   ]
+  },
+  "src/influx/extraction/html.py": {
+   "branches": [
+    15,
+    18
+   ],
+   "functions": {
+    "_clean_html_fragments": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 143,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_strip_tags": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 31,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "extract_html": {
+     "branches": [
+      13,
+      16
+     ],
+     "line": 47,
+     "lines": [
+      22,
+      22
+     ]
+    }
+   },
+   "lines": [
+    44,
+    44
+   ]
+  },
+  "src/influx/extraction/pdf.py": {
+   "branches": [
+    7,
+    8
+   ],
+   "functions": {
+    "extract_pdf": {
+     "branches": [
+      7,
+      8
+     ],
+     "line": 29,
+     "lines": [
+      14,
+      15
+     ]
+    }
+   },
+   "lines": [
+    26,
+    27
+   ]
+  },
+  "src/influx/extraction/pipeline.py": {
+   "branches": [
+    0,
+    0
+   ],
+   "functions": {
+    "extract_arxiv_text": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 36,
+     "lines": [
+      16,
+      16
+     ]
+    }
+   },
+   "lines": [
+    33,
+    33
+   ]
+  },
+  "src/influx/feedback.py": {
+   "branches": [
+    8,
+    10
+   ],
+   "functions": {
+    "build_filter_prompt": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 104,
+     "lines": [
+      5,
+      7
+     ]
+    },
+    "build_negative_examples_block": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 83,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "fetch_rejection_titles": {
+     "branches": [
+      6,
+      8
+     ],
+     "line": 20,
+     "lines": [
+      13,
+      15
+     ]
+    },
+    "format_negative_examples": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 62,
+     "lines": [
+      5,
+      5
+     ]
+    }
+   },
+   "lines": [
+    33,
+    37
+   ]
+  },
+  "src/influx/filter.py": {
+   "branches": [
+    45,
+    52
+   ],
+   "functions": {
+    "Filter.__init__": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 453,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "Filter.has_scorer": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 465,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "Filter.score": {
+     "branches": [
+      14,
+      14
+     ],
+     "line": 469,
+     "lines": [
+      35,
+      35
+     ]
+    },
+    "_acall_filter_model_with_retry": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 317,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_call_filter_model_with_retry": {
+     "branches": [
+      10,
+      10
+     ],
+     "line": 213,
+     "lines": [
+      37,
+      37
+     ]
+    },
+    "_filter_429_delay": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 136,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "_header_value": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 107,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "_is_retryable_http_failure": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 208,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_parse_retry_after_seconds": {
+     "branches": [
+      2,
+      6
+     ],
+     "line": 116,
+     "lines": [
+      6,
+      16
+     ]
+    },
+    "_provider_error_texts": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 187,
+     "lines": [
+      12,
+      12
+     ]
+    },
+    "_sleep": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 102,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "is_transient_prompt_rejection": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 170,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "make_default_batch_scorer": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 365,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "make_default_batch_scorer._scorer": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 378,
+     "lines": [
+      11,
+      12
+     ]
+    },
+    "render_filter_user_message": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 348,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "retry_delay_seconds": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 150,
+     "lines": [
+      3,
+      3
+     ]
+    }
+   },
+   "lines": [
+    173,
+    184
+   ]
+  },
+  "src/influx/http_api.py": {
+   "branches": [
+    53,
+    60
+   ],
+   "functions": {
+    "BackfillRequest._validate_scope_and_range": {
+     "branches": [
+      9,
+      10
+     ],
+     "line": 506,
+     "lines": [
+      14,
+      15
+     ]
+    },
+    "RunRequest._exactly_one_scope": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 272,
+     "lines": [
+      7,
+      7
+     ]
+    },
+    "_active_run_for_profile": {
+     "branches": [
+      1,
+      4
+     ],
+     "line": 56,
+     "lines": [
+      2,
+      4
+     ]
+    },
+    "_compute_days": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 432,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "_error_body": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 40,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "_get_run_ledger": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 150,
+     "lines": [
+      7,
+      7
+     ]
+    },
+    "_invalid_request_response": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 91,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_profile_busy_response": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 71,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_run_dispatcher": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 399,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "estimate_backfill_items": {
+     "branches": [
+      5,
+      6
+     ],
+     "line": 451,
+     "lines": [
+      12,
+      16
+     ]
+    },
+    "install_exception_handlers": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 110,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "install_exception_handlers._http_exception_handler": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 127,
+     "lines": [
+      0,
+      2
+     ]
+    },
+    "install_exception_handlers._validation_exception_handler": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 113,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "live": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 161,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "post_backfills": {
+     "branches": [
+      13,
+      14
+     ],
+     "line": 530,
+     "lines": [
+      30,
+      31
+     ]
+    },
+    "post_runs": {
+     "branches": [
+      7,
+      8
+     ],
+     "line": 285,
+     "lines": [
+      18,
+      19
+     ]
+    },
+    "ready": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 167,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "recent_runs": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 246,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "status": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 184,
+     "lines": [
+      23,
+      23
+     ]
+    }
+   },
+   "lines": [
+    201,
+    212
+   ]
+  },
+  "src/influx/http_client.py": {
+   "branches": [
+    42,
+    54
+   ],
+   "functions": {
+    "_check_content_type": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 178,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "_classify_ip": {
+     "branches": [
+      8,
+      8
+     ],
+     "line": 119,
+     "lines": [
+      9,
+      9
+     ]
+    },
+    "_resolve_host": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 100,
+     "lines": [
+      9,
+      9
+     ]
+    },
+    "_ssrf_check": {
+     "branches": [
+      7,
+      8
+     ],
+     "line": 132,
+     "lines": [
+      10,
+      11
+     ]
+    },
+    "_validate_scheme": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 85,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "aguarded_fetch": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 504,
+     "lines": [
+      0,
+      1
+     ]
+    },
+    "aguarded_post_json_fetch": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 523,
+     "lines": [
+      0,
+      1
+     ]
+    },
+    "content_type_family": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 162,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "guarded_fetch": {
+     "branches": [
+      15,
+      16
+     ],
+     "line": 195,
+     "lines": [
+      42,
+      43
+     ]
+    },
+    "guarded_outbound_post": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 323,
+     "lines": [
+      10,
+      12
+     ]
+    },
+    "guarded_post_json": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 375,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "guarded_post_json_fetch": {
+     "branches": [
+      0,
+      10
+     ],
+     "line": 409,
+     "lines": [
+      0,
+      25
+     ]
+    }
+   },
+   "lines": [
+    133,
+    164
+   ]
+  },
+  "src/influx/inbox.py": {
+   "branches": [
+    148,
+    158
+   ],
+   "functions": {
+    "InboxStatus.snapshot": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 332,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "InboxTick._abandon_filter_unavailable": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1350,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "InboxTick._build_outcome_string": {
+     "branches": [
+      13,
+      14
+     ],
+     "line": 1603,
+     "lines": [
+      22,
+      23
+     ]
+    },
+    "InboxTick._build_per_profile": {
+     "branches": [
+      20,
+      20
+     ],
+     "line": 1536,
+     "lines": [
+      28,
+      28
+     ]
+    },
+    "InboxTick._complement_profiles": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1493,
+     "lines": [
+      12,
+      14
+     ]
+    },
+    "InboxTick._complete": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1656,
+     "lines": [
+      8,
+      15
+     ]
+    },
+    "InboxTick._complete_terminal": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1716,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "InboxTick._defer_filter_unavailable": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1396,
+     "lines": [
+      17,
+      17
+     ]
+    },
+    "InboxTick._dispatch_all": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 1201,
+     "lines": [
+      15,
+      15
+     ]
+    },
+    "InboxTick._dispatch_thresholds": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 1257,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "InboxTick._filtered_out_outcome": {
+     "branches": [
+      5,
+      6
+     ],
+     "line": 1271,
+     "lines": [
+      14,
+      15
+     ]
+    },
+    "InboxTick._ingest_item": {
+     "branches": [
+      24,
+      26
+     ],
+     "line": 946,
+     "lines": [
+      50,
+      54
+     ]
+    },
+    "InboxTick._ingest_item._score": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1063,
+     "lines": [
+      8,
+      8
+     ]
+    },
+    "InboxTick._lookup_existing": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1471,
+     "lines": [
+      3,
+      6
+     ]
+    },
+    "InboxTick._make_client": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 551,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "InboxTick._process_pdf_task": {
+     "branches": [
+      9,
+      10
+     ],
+     "line": 816,
+     "lines": [
+      30,
+      35
+     ]
+    },
+    "InboxTick._process_task": {
+     "branches": [
+      13,
+      14
+     ],
+     "line": 643,
+     "lines": [
+      37,
+      38
+     ]
+    },
+    "InboxTick._process_url_task": {
+     "branches": [
+      7,
+      8
+     ],
+     "line": 742,
+     "lines": [
+      14,
+      16
+     ]
+    },
+    "InboxTick._resolve_filter_unavailable": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 1327,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "InboxTick.execute": {
+     "branches": [
+      20,
+      20
+     ],
+     "line": 561,
+     "lines": [
+      46,
+      46
+     ]
+    },
+    "_DispatchTarget.forced": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 393,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_ProfileScore.clears": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 376,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_backoff_minutes": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 174,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_extract_note_id": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 189,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "_forced_target": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 397,
+     "lines": [
+      11,
+      12
+     ]
+    },
+    "_log_source": {
+     "branches": [
+      1,
+      2
+     ],
+     "line": 104,
+     "lines": [
+      3,
+      4
+     ]
+    },
+    "_override_report": {
+     "branches": [
+      8,
+      8
+     ],
+     "line": 464,
+     "lines": [
+      14,
+      14
+     ]
+    },
+    "_owned_retry_state": {
+     "branches": [
+      7,
+      8
+     ],
+     "line": 123,
+     "lines": [
+      10,
+      11
+     ]
+    },
+    "_record_tags": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 183,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_retry_attempts": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 146,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "_retry_due": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 153,
+     "lines": [
+      11,
+      11
+     ]
+    },
+    "_sanitise_submitter": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 117,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "_select_targets": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 428,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "_valid_source_tag": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 112,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "dispatch_profile": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 261,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "make_inbox_item_provider": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 201,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "make_inbox_item_provider._provider": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 225,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "make_inbox_item_provider._provider._acquire": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 231,
+     "lines": [
+      4,
+      4
+     ]
+    }
+   },
+   "lines": [
+    526,
+    555
+   ]
+  },
+  "src/influx/inbox_overrides.py": {
+   "branches": [
+    10,
+    10
+   ],
+   "functions": {
+    "InboxOverrides.requested": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 37,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "InvalidInboxOverride.__init__": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 20,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "effective_thresholds": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 59,
+     "lines": [
+      7,
+      7
+     ]
+    },
+    "override_block": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 78,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "parse_inbox_overrides": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 44,
+     "lines": [
+      7,
+      7
+     ]
+    },
+    "tier_achieved": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 100,
+     "lines": [
+      3,
+      3
+     ]
+    }
+   },
+   "lines": [
+    38,
+    38
+   ]
+  },
+  "src/influx/lcma.py": {
+   "branches": [
+    36,
+    38
+   ],
+   "functions": {
+    "_escape_phrase_inner": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 39,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_fit_phrase": {
+     "branches": [
+      6,
+      8
+     ],
+     "line": 55,
+     "lines": [
+      13,
+      15
+     ]
+    },
+    "_phrase_quote": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 44,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "after_write": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 164,
+     "lines": [
+      19,
+      19
+     ]
+    },
+    "compose_retrieve_query": {
+     "branches": [
+      10,
+      10
+     ],
+     "line": 89,
+     "lines": [
+      18,
+      18
+     ]
+    },
+    "extract_arxiv_ref": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 134,
+     "lines": [
+      9,
+      9
+     ]
+    },
+    "resolve_builds_on": {
+     "branches": [
+      10,
+      10
+     ],
+     "line": 282,
+     "lines": [
+      21,
+      21
+     ]
+    }
+   },
+   "lines": [
+    102,
+    104
+   ]
+  },
+  "src/influx/lcma_wiring.py": {
+   "branches": [
+    0,
+    0
+   ],
+   "functions": {
+    "wire": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 79,
+     "lines": [
+      8,
+      10
+     ]
+    }
+   },
+   "lines": [
+    28,
+    30
+   ]
+  },
+  "src/influx/lithos_client.py": {
+   "branches": [
+    178,
+    204
+   ],
+   "functions": {
+    "LithosClient.__init__": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 491,
+     "lines": [
+      10,
+      10
+     ]
+    },
+    "LithosClient._call_lcma_tool": {
+     "branches": [
+      4,
+      6
+     ],
+     "line": 1608,
+     "lines": [
+      11,
+      19
+     ]
+    },
+    "LithosClient._check_existing_note": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1300,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "LithosClient._ensure_connected": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 541,
+     "lines": [
+      20,
+      21
+     ]
+    },
+    "LithosClient._merge_on_duplicate": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 1162,
+     "lines": [
+      15,
+      15
+     ]
+    },
+    "LithosClient._parse_write_response": {
+     "branches": [
+      15,
+      16
+     ],
+     "line": 1406,
+     "lines": [
+      29,
+      30
+     ]
+    },
+    "LithosClient._register_agents": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 520,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "LithosClient._result_json_dict": {
+     "branches": [
+      2,
+      4
+     ],
+     "line": 663,
+     "lines": [
+      8,
+      10
+     ]
+    },
+    "LithosClient._result_text": {
+     "branches": [
+      1,
+      2
+     ],
+     "line": 640,
+     "lines": [
+      4,
+      7
+     ]
+    },
+    "LithosClient._retry_content_too_large": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 1311,
+     "lines": [
+      13,
+      13
+     ]
+    },
+    "LithosClient._retry_content_too_large_repair": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 1361,
+     "lines": [
+      11,
+      12
+     ]
+    },
+    "LithosClient._retry_slug_collision": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 907,
+     "lines": [
+      16,
+      16
+     ]
+    },
+    "LithosClient._send_merge": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 1282,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "LithosClient._suffix_retry": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1151,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "LithosClient._try_recover_collision": {
+     "branches": [
+      10,
+      12
+     ],
+     "line": 1074,
+     "lines": [
+      21,
+      26
+     ]
+    },
+    "LithosClient._url_identity_recovery": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 1008,
+     "lines": [
+      14,
+      18
+     ]
+    },
+    "LithosClient._write_merge": {
+     "branches": [
+      11,
+      12
+     ],
+     "line": 1206,
+     "lines": [
+      23,
+      24
+     ]
+    },
+    "LithosClient._write_merge.merge": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1248,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "LithosClient._write_merge.update_base": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1234,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "LithosClient.agents": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 516,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "LithosClient.cache_lookup": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 614,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "LithosClient.cache_lookup_body": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 693,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "LithosClient.cache_lookup_by_url_body": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 747,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "LithosClient.cache_lookup_for_item": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 727,
+     "lines": [
+      0,
+      1
+     ]
+    },
+    "LithosClient.cache_lookup_for_item_body": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 771,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "LithosClient.call_tool": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1948,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "LithosClient.close": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 1968,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "LithosClient.connected": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1977,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "LithosClient.edge_upsert": {
+     "branches": [
+      11,
+      12
+     ],
+     "line": 1688,
+     "lines": [
+      15,
+      16
+     ]
+    },
+    "LithosClient.list_archive_terminal_arxiv_ids": {
+     "branches": [
+      9,
+      12
+     ],
+     "line": 1561,
+     "lines": [
+      14,
+      20
+     ]
+    },
+    "LithosClient.list_notes": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 1510,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "LithosClient.list_notes_body": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1542,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "LithosClient.list_tools": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1955,
+     "lines": [
+      0,
+      3
+     ]
+    },
+    "LithosClient.read_note": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 784,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "LithosClient.reconnect": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 605,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "LithosClient.retrieve": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1646,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "LithosClient.retrieve_body": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1667,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "LithosClient.task_claim": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1851,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "LithosClient.task_claim_body": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1870,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "LithosClient.task_complete": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 1780,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "LithosClient.task_complete_body": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1800,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "LithosClient.task_create": {
+     "branches": [
+      2,
+      4
+     ],
+     "line": 1737,
+     "lines": [
+      4,
+      6
+     ]
+    },
+    "LithosClient.task_create_body": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1759,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "LithosClient.task_list": {
+     "branches": [
+      3,
+      6
+     ],
+     "line": 1817,
+     "lines": [
+      7,
+      8
+     ]
+    },
+    "LithosClient.task_list_body": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1838,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "LithosClient.task_release": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1886,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "LithosClient.task_release_body": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1905,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "LithosClient.task_update": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1918,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "LithosClient.task_update_body": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1935,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "LithosClient.write_note": {
+     "branches": [
+      12,
+      12
+     ],
+     "line": 806,
+     "lines": [
+      18,
+      18
+     ]
+    },
+    "_classify_squatter": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 340,
+     "lines": [
+      9,
+      9
+     ]
+    },
+    "_doc_confidence": {
+     "branches": [
+      1,
+      2
+     ],
+     "line": 228,
+     "lines": [
+      3,
+      4
+     ]
+    },
+    "_doc_source_url": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 265,
+     "lines": [
+      9,
+      9
+     ]
+    },
+    "_doc_tags": {
+     "branches": [
+      4,
+      6
+     ],
+     "line": 242,
+     "lines": [
+      8,
+      9
+     ]
+    },
+    "_error_envelope": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 453,
+     "lines": [
+      5,
+      7
+     ]
+    },
+    "_existing_id_from_detail": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 165,
+     "lines": [
+      7,
+      7
+     ]
+    },
+    "_extract_slug_suffix": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 138,
+     "lines": [
+      7,
+      7
+     ]
+    },
+    "_first_non_empty_str": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 70,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "_first_text": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 447,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_format_unresolved_detail": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 184,
+     "lines": [
+      8,
+      8
+     ]
+    },
+    "_is_unknown_tool_message": {
+     "branches": [
+      1,
+      2
+     ],
+     "line": 62,
+     "lines": [
+      3,
+      4
+     ]
+    },
+    "_item_dedup_query": {
+     "branches": [
+      1,
+      2
+     ],
+     "line": 154,
+     "lines": [
+      2,
+      3
+     ]
+    },
+    "_merge_skipped": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 236,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "_merge_tags": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 408,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_normalise_read_envelope": {
+     "branches": [
+      8,
+      8
+     ],
+     "line": 303,
+     "lines": [
+      11,
+      11
+     ]
+    },
+    "_registration_refusal": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 469,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "write_status": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 85,
+     "lines": [
+      5,
+      5
+     ]
+    }
+   },
+   "lines": [
+    525,
+    571
+   ]
+  },
+  "src/influx/llm_request.py": {
+   "branches": [
+    20,
+    20
+   ],
+   "functions": {
+    "build_chat_request": {
+     "branches": [
+      10,
+      10
+     ],
+     "line": 102,
+     "lines": [
+      12,
+      12
+     ]
+    },
+    "parse_json_content": {
+     "branches": [
+      8,
+      8
+     ],
+     "line": 33,
+     "lines": [
+      23,
+      23
+     ]
+    },
+    "provider_endpoint": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 87,
+     "lines": [
+      6,
+      6
+     ]
+    }
+   },
+   "lines": [
+    54,
+    54
+   ]
+  },
+  "src/influx/logging_config.py": {
+   "branches": [
+    23,
+    26
+   ],
+   "functions": {
+    "InfluxJsonFormatter.format": {
+     "branches": [
+      7,
+      8
+     ],
+     "line": 67,
+     "lines": [
+      8,
+      9
+     ]
+    },
+    "_maybe_attach_otel_log_handler": {
+     "branches": [
+      5,
+      6
+     ],
+     "line": 148,
+     "lines": [
+      9,
+      10
+     ]
+    },
+    "setup_logging": {
+     "branches": [
+      11,
+      12
+     ],
+     "line": 89,
+     "lines": [
+      26,
+      28
+     ]
+    }
+   },
+   "lines": [
+    59,
+    63
+   ]
+  },
+  "src/influx/main.py": {
+   "branches": [
+    42,
+    48
+   ],
+   "functions": {
+    "_admin_base_url": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 331,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "_build_parser": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 38,
+     "lines": [
+      14,
+      14
+     ]
+    },
+    "_cmd_backfill": {
+     "branches": [
+      15,
+      18
+     ],
+     "line": 387,
+     "lines": [
+      39,
+      54
+     ]
+    },
+    "_cmd_migrate_notes": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 225,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "_cmd_run": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 343,
+     "lines": [
+      16,
+      21
+     ]
+    },
+    "_cmd_serve": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 231,
+     "lines": [
+      25,
+      25
+     ]
+    },
+    "_cmd_serve._run": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 289,
+     "lines": [
+      6,
+      8
+     ]
+    },
+    "_cmd_serve._run._request_shutdown": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 292,
+     "lines": [
+      0,
+      1
+     ]
+    },
+    "_cmd_validate_config": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 180,
+     "lines": [
+      14,
+      14
+     ]
+    },
+    "_cmd_validate_config._dry_connect": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 204,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "_configure_logging": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 27,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "_validate_json_mode_slots": {
+     "branches": [
+      7,
+      8
+     ],
+     "line": 112,
+     "lines": [
+      19,
+      26
+     ]
+    },
+    "main": {
+     "branches": [
+      13,
+      14
+     ],
+     "line": 513,
+     "lines": [
+      23,
+      23
+     ]
+    }
+   },
+   "lines": [
+    193,
+    223
+   ]
+  },
+  "src/influx/metrics.py": {
+   "branches": [
+    0,
+    0
+   ],
+   "functions": {
+    "active_runs": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 185,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "archive_missing": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 346,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "archive_policy_failures": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 451,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "articles_filtered": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 207,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "articles_inspected": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 239,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "cache_hits": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 250,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "cache_hits_via_url_fallback": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 261,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "candidates_fetched": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 196,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "dedup_lookup_errors": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 684,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "empty_source_writes": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 414,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "inbox_items_processed": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 120,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "inbox_task_call_failures": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 139,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "inbox_tasks_claimed": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 109,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "inbox_tasks_listed": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 98,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "inbox_tick_started": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 87,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "ingestion_stalls": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 486,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "lithos_writes": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 283,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "llm_validation_failures": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 309,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "repair_candidates": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 297,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "rss_items_rejected_invalid_url": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 218,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "run_completions": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 157,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "run_duration": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 173,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "run_starts": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 76,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "runs_skipped": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 555,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "slug_collision_dedup_recovery": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 575,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "slug_collision_reclaimed": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 599,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "slug_collision_unresolved": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 646,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "slug_collision_url_recovery": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 620,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "source_acquisition_errors": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 667,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "source_cooldown_skips": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 703,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "summary_thin_drops": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 363,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "tier3_fallbacks": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 320,
+     "lines": [
+      1,
+      1
+     ]
+    }
+   },
+   "lines": [
+    68,
+    68
+   ]
+  },
+  "src/influx/note_merge.py": {
+   "branches": [
+    14,
+    14
+   ],
+   "functions": {
+    "_body_rank": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 187,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "_has_archive": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 163,
+     "lines": [
+      2,
+      4
+     ]
+    },
+    "_incoming_is_richer": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 148,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "_keep_repair_flag": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 124,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "_parse_canonical": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 133,
+     "lines": [
+      5,
+      7
+     ]
+    },
+    "_profiles": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 195,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_union_profile_relevance": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 170,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "merge_into_existing": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 71,
+     "lines": [
+      15,
+      15
+     ]
+    }
+   },
+   "lines": [
+    63,
+    67
+   ]
+  },
+  "src/influx/notes.py": {
+   "branches": [
+    33,
+    36
+   ],
+   "functions": {
+    "_is_influx_owned": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 96,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "merge_tags": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 104,
+     "lines": [
+      12,
+      12
+     ]
+    },
+    "parse_archive_path": {
+     "branches": [
+      11,
+      12
+     ],
+     "line": 177,
+     "lines": [
+      16,
+      17
+     ]
+    },
+    "parse_profile_relevance": {
+     "branches": [
+      14,
+      16
+     ],
+     "line": 238,
+     "lines": [
+      30,
+      30
+     ]
+    },
+    "recompute_confidence": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 160,
+     "lines": [
+      1,
+      1
+     ]
+    }
+   },
+   "lines": [
+    82,
+    83
+   ]
+  },
+  "src/influx/notifications.py": {
+   "branches": [
+    62,
+    72
+   ],
+   "functions": {
+    "HighlightItem.to_dict": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 53,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "IngestedItem.to_dict": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 75,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_build_agent_zero_rfc_payload": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 356,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "_build_auth_headers": {
+     "branches": [
+      8,
+      8
+     ],
+     "line": 564,
+     "lines": [
+      11,
+      11
+     ]
+    },
+    "_build_full_digest": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 126,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "_build_message_text": {
+     "branches": [
+      6,
+      12
+     ],
+     "line": 310,
+     "lines": [
+      13,
+      17
+     ]
+    },
+    "_build_payload": {
+     "branches": [
+      13,
+      14
+     ],
+     "line": 267,
+     "lines": [
+      16,
+      17
+     ]
+    },
+    "_build_quiet_digest": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 113,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_decode_response_snippet": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 549,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "_deliver_json_payload": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 488,
+     "lines": [
+      13,
+      13
+     ]
+    },
+    "_deliver_payload": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 391,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_digest_is_below_threshold": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 380,
+     "lines": [
+      4,
+      5
+     ]
+    },
+    "_dispatch_webhook_post": {
+     "branches": [
+      5,
+      6
+     ],
+     "line": 435,
+     "lines": [
+      16,
+      18
+     ]
+    },
+    "_hash_agent_zero_rfc_input": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 580,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "build_digest": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 102,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "configured_webhooks": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 156,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "dispatch_notifications": {
+     "branches": [
+      14,
+      14
+     ],
+     "line": 173,
+     "lines": [
+      19,
+      19
+     ]
+    },
+    "send_digest": {
+     "branches": [
+      1,
+      2
+     ],
+     "line": 237,
+     "lines": [
+      3,
+      4
+     ]
+    }
+   },
+   "lines": [
+    181,
+    190
+   ]
+  },
+  "src/influx/probes.py": {
+   "branches": [
+    52,
+    54
+   ],
+   "functions": {
+    "ProbeLoop.__init__": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 298,
+     "lines": [
+      14,
+      14
+     ]
+    },
+    "ProbeLoop._loop": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 493,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "ProbeLoop.clear_repair_write_failure": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 467,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "ProbeLoop.lcma_tools_unavailable": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 415,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "ProbeLoop.lithos_circuit_open": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 431,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "ProbeLoop.lithos_unhealthy_consecutive": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 427,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "ProbeLoop.mark_repair_write_failure": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 447,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "ProbeLoop.run_once": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 343,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "ProbeLoop.run_once_async": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 373,
+     "lines": [
+      12,
+      12
+     ]
+    },
+    "ProbeLoop.start": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 474,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "ProbeLoop.state": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 339,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "ProbeLoop.stop": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 484,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "ProbeState._has_run": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 107,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "ProbeState.is_ready": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 135,
+     "lines": [
+      7,
+      7
+     ]
+    },
+    "ProbeState.is_stale": {
+     "branches": [
+      8,
+      8
+     ],
+     "line": 116,
+     "lines": [
+      10,
+      10
+     ]
+    },
+    "ProbeState.overall_status": {
+     "branches": [
+      10,
+      10
+     ],
+     "line": 146,
+     "lines": [
+      11,
+      11
+     ]
+    },
+    "_probe_lcma_tools": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 212,
+     "lines": [
+      10,
+      11
+     ]
+    },
+    "_probe_lithos": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 167,
+     "lines": [
+      10,
+      12
+     ]
+    },
+    "_probe_llm_credentials": {
+     "branches": [
+      8,
+      8
+     ],
+     "line": 262,
+     "lines": [
+      10,
+      10
+     ]
+    }
+   },
+   "lines": [
+    172,
+    175
+   ]
+  },
+  "src/influx/promotion_gate.py": {
+   "branches": [
+    44,
+    44
+   ],
+   "functions": {
+    "PromotionGateConfig.__post_init__": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 81,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "_gate_bucket": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 164,
+     "lines": [
+      11,
+      11
+     ]
+    },
+    "_ranked": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 158,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "_string_reasons": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 153,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "evaluate_promotion_gate": {
+     "branches": [
+      22,
+      22
+     ],
+     "line": 188,
+     "lines": [
+      37,
+      37
+     ]
+    },
+    "format_gate_summary": {
+     "branches": [
+      10,
+      10
+     ],
+     "line": 294,
+     "lines": [
+      28,
+      28
+     ]
+    }
+   },
+   "lines": [
+    112,
+    112
+   ]
+  },
+  "src/influx/prompts.py": {
+   "branches": [
+    14,
+    14
+   ],
+   "functions": {
+    "extract_variables": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 29,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "load_prompt": {
+     "branches": [
+      8,
+      8
+     ],
+     "line": 34,
+     "lines": [
+      15,
+      15
+     ]
+    },
+    "validate_prompt_variables": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 72,
+     "lines": [
+      12,
+      12
+     ]
+    }
+   },
+   "lines": [
+    37,
+    37
+   ]
+  },
+  "src/influx/rejection_rate.py": {
+   "branches": [
+    12,
+    14
+   ],
+   "functions": {
+    "_emit_rejection_rates": {
+     "branches": [
+      9,
+      10
+     ],
+     "line": 116,
+     "lines": [
+      22,
+      24
+     ]
+    },
+    "on_run_complete": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 58,
+     "lines": [
+      10,
+      11
+     ]
+    },
+    "record_filter_result": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 44,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "reset": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 184,
+     "lines": [
+      2,
+      2
+     ]
+    }
+   },
+   "lines": [
+    48,
+    51
+   ]
+  },
+  "src/influx/renderer.py": {
+   "branches": [
+    32,
+    32
+   ],
+   "functions": {
+    "_archive_body": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 123,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_summary_body": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 128,
+     "lines": [
+      13,
+      13
+     ]
+    },
+    "_tier3_sections": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 154,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "_tier3_sections._bullets": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 157,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "build_profile_relevance_for_rewrite": {
+     "branches": [
+      8,
+      8
+     ],
+     "line": 357,
+     "lines": [
+      12,
+      12
+     ]
+    },
+    "merge_profile_relevance_union": {
+     "branches": [
+      8,
+      8
+     ],
+     "line": 404,
+     "lines": [
+      12,
+      12
+     ]
+    },
+    "render": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 295,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "render_archive_section": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 75,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "render_note": {
+     "branches": [
+      8,
+      8
+     ],
+     "line": 171,
+     "lines": [
+      14,
+      14
+     ]
+    },
+    "validate_archive_tag_invariant": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 93,
+     "lines": [
+      2,
+      2
+     ]
+    }
+   },
+   "lines": [
+    78,
+    78
+   ]
+  },
+  "src/influx/repair.py": {
+   "branches": [
+    94,
+    112
+   ],
+   "functions": {
+    "ArchiveDownloadHook.__call__": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 234,
+     "lines": [
+      0,
+      0
+     ]
+    },
+    "ContentTooLargeSkipped.__init__": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 108,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "ReExtractArchiveHook.__call__": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 200,
+     "lines": [
+      0,
+      0
+     ]
+    },
+    "TextExtractionHook.__call__": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 271,
+     "lines": [
+      0,
+      0
+     ]
+    },
+    "_apply_counted_failure": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 509,
+     "lines": [
+      8,
+      8
+     ]
+    },
+    "_apply_enrich_recovery_failure": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 1297,
+     "lines": [
+      10,
+      10
+     ]
+    },
+    "_attempt_sweep_write": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 878,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "_build_sweep_cascade": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1246,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "_doc_title": {
+     "branches": [
+      5,
+      6
+     ],
+     "line": 1486,
+     "lines": [
+      9,
+      9
+     ]
+    },
+    "_flip_archive_terminal_without_attempt": {
+     "branches": [
+      1,
+      2
+     ],
+     "line": 1070,
+     "lines": [
+      6,
+      7
+     ]
+    },
+    "_get_profile_thresholds": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 996,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "_log_stage_failure": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 428,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_process_sweep_note": {
+     "branches": [
+      16,
+      16
+     ],
+     "line": 1499,
+     "lines": [
+      34,
+      34
+     ]
+    },
+    "_reconstruct_acquired": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1269,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_restore_note": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 413,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "_rewrite_sweep_note": {
+     "branches": [
+      8,
+      10
+     ],
+     "line": 899,
+     "lines": [
+      18,
+      20
+     ]
+    },
+    "_run_archive_retry": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 1008,
+     "lines": [
+      12,
+      12
+     ]
+    },
+    "_run_text_extraction_retry": {
+     "branches": [
+      8,
+      10
+     ],
+     "line": 1172,
+     "lines": [
+      21,
+      21
+     ]
+    },
+    "_run_tier2_via_cascade": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 1344,
+     "lines": [
+      15,
+      15
+     ]
+    },
+    "_run_tier3_via_cascade": {
+     "branches": [
+      4,
+      6
+     ],
+     "line": 1406,
+     "lines": [
+      17,
+      21
+     ]
+    },
+    "_snapshot_note": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 399,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_stage_attempt": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 467,
+     "lines": [
+      11,
+      11
+     ]
+    },
+    "_sweep_call_write": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 791,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "_sweep_resolve_version_conflict": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 815,
+     "lines": [
+      16,
+      18
+     ]
+    },
+    "_terminate_invalid_source_metadata": {
+     "branches": [
+      4,
+      8
+     ],
+     "line": 1140,
+     "lines": [
+      11,
+      11
+     ]
+    },
+    "_terminate_unsupported_text_source": {
+     "branches": [
+      4,
+      6
+     ],
+     "line": 1119,
+     "lines": [
+      9,
+      9
+     ]
+    },
+    "apply_abstract_only_reextraction": {
+     "branches": [
+      7,
+      8
+     ],
+     "line": 562,
+     "lines": [
+      20,
+      20
+     ]
+    },
+    "compute_clearing": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 657,
+     "lines": [
+      15,
+      15
+     ]
+    },
+    "select_stages": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 311,
+     "lines": [
+      12,
+      12
+     ]
+    },
+    "sweep": {
+     "branches": [
+      10,
+      10
+     ],
+     "line": 1652,
+     "lines": [
+      30,
+      30
+     ]
+    }
+   },
+   "lines": [
+    377,
+    386
+   ]
+  },
+  "src/influx/repair_counters.py": {
+   "branches": [
+    26,
+    28
+   ],
+   "functions": {
+    "RepairCounters.attempts_for": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 117,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "RepairCounters.bump_archive": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 100,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "RepairCounters.bump_tier2": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 82,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "RepairCounters.bump_tier3": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 91,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_collapse_to_single_line": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 133,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "classify_failure": {
+     "branches": [
+      8,
+      8
+     ],
+     "line": 312,
+     "lines": [
+      10,
+      10
+     ]
+    },
+    "parse_repair_section": {
+     "branches": [
+      8,
+      10
+     ],
+     "line": 144,
+     "lines": [
+      21,
+      22
+     ]
+    },
+    "record_counted_failure": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 411,
+     "lines": [
+      16,
+      16
+     ]
+    },
+    "render_repair_section": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 185,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "terminal_tag_for": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 370,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "upsert_repair_section": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 205,
+     "lines": [
+      1,
+      1
+     ]
+    }
+   },
+   "lines": [
+    105,
+    106
+   ]
+  },
+  "src/influx/repair_hooks.py": {
+   "branches": [
+    62,
+    68
+   ],
+   "functions": {
+    "DefaultSweepHooks.to_sweep_hooks": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 904,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_backfill_source_tag": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 387,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "_classify_download_kind": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 459,
+     "lines": [
+      5,
+      6
+     ]
+    },
+    "_extract_from_archive": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 92,
+     "lines": [
+      14,
+      14
+     ]
+    },
+    "_has_rss_identity": {
+     "branches": [
+      1,
+      2
+     ],
+     "line": 185,
+     "lines": [
+      3,
+      4
+     ]
+    },
+    "_infer_source_from_note_id": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 261,
+     "lines": [
+      7,
+      7
+     ]
+    },
+    "_infer_source_from_note_path": {
+     "branches": [
+      9,
+      12
+     ],
+     "line": 230,
+     "lines": [
+      12,
+      15
+     ]
+    },
+    "_infer_source_from_url": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 209,
+     "lines": [
+      8,
+      10
+     ]
+    },
+    "_is_rss_source": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 172,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_make_archive_download_hook": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 526,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "_make_archive_download_hook.hook": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 571,
+     "lines": [
+      13,
+      13
+     ]
+    },
+    "_make_re_extract_archive_hook": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 811,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "_make_re_extract_archive_hook.hook": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 821,
+     "lines": [
+      11,
+      11
+     ]
+    },
+    "_make_text_extraction_hook": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 728,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "_make_text_extraction_hook.hook": {
+     "branches": [
+      8,
+      8
+     ],
+     "line": 765,
+     "lines": [
+      15,
+      15
+     ]
+    },
+    "_note_source_tag": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 158,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_raise_invalid_source_metadata": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 431,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_raise_unsupported_source": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 402,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_reacquirer_for_note": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 495,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "_read_archive_file": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 75,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "_resolve_source_from_tag_or_url": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 280,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "_run_arxiv_text_extraction": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 628,
+     "lines": [
+      10,
+      10
+     ]
+    },
+    "_run_rss_text_extraction": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 673,
+     "lines": [
+      12,
+      12
+     ]
+    },
+    "has_usable_source": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 301,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "infer_note_source": {
+     "branches": [
+      7,
+      8
+     ],
+     "line": 327,
+     "lines": [
+      16,
+      17
+     ]
+    },
+    "make_default_sweep_hooks": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 913,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "make_sweep_tier2_extractor": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 846,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "make_sweep_tier2_extractor.extractor": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 864,
+     "lines": [
+      6,
+      6
+     ]
+    }
+   },
+   "lines": [
+    223,
+    231
+   ]
+  },
+  "src/influx/run.py": {
+   "branches": [
+    46,
+    54
+   ],
+   "functions": {
+    "Run.execute": {
+     "branches": [
+      1,
+      2
+     ],
+     "line": 893,
+     "lines": [
+      34,
+      35
+     ]
+    },
+    "RunAborted.__init__": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 277,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "RunPlan.for_request": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 117,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "_apply_health_actions": {
+     "branches": [
+      8,
+      10
+     ],
+     "line": 844,
+     "lines": [
+      11,
+      14
+     ]
+    },
+    "_default_archive_reacquirers": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 371,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_item_source": {
+     "branches": [
+      5,
+      6
+     ],
+     "line": 519,
+     "lines": [
+      7,
+      8
+     ]
+    },
+    "_merge_diagnostics": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 215,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_run_acquire_stage": {
+     "branches": [
+      5,
+      6
+     ],
+     "line": 443,
+     "lines": [
+      18,
+      19
+     ]
+    },
+    "_run_feedback_stage": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 432,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "_run_finalise_stage": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 782,
+     "lines": [
+      12,
+      12
+     ]
+    },
+    "_run_ingest_stage": {
+     "branches": [
+      22,
+      24
+     ],
+     "line": 531,
+     "lines": [
+      56,
+      56
+     ]
+    },
+    "_run_repair_stage": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 385,
+     "lines": [
+      9,
+      9
+     ]
+    },
+    "default_item_provider": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 999,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "lithos_task_lifecycle": {
+     "branches": [
+      1,
+      2
+     ],
+     "line": 311,
+     "lines": [
+      22,
+      22
+     ]
+    }
+   },
+   "lines": [
+    290,
+    296
+   ]
+  },
+  "src/influx/run_assessment.py": {
+   "branches": [
+    66,
+    68
+   ],
+   "functions": {
+    "RunCompletionAssessment.degraded": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 614,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "RunCompletionAssessment.notices": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 642,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "RunCompletionAssessment.outcome": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 624,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "RunCompletionAssessment.severity": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 618,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "RunCompletionAssessment.stall_metric_reasons": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 632,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "RunCompletionAssessment.top_drivers": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 650,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "RunCompletionAssessment.warning_detail": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 635,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "RunEvidence.has_filter_error": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 191,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "RunEvidence.has_invalid_url_stall": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 206,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "RunEvidence.invalid_note_state_by_kind": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 224,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "RunEvidence.invalid_note_state_total": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 217,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "RunEvidence.items_reached_filter": {
+     "branches": [
+      1,
+      2
+     ],
+     "line": 197,
+     "lines": [
+      2,
+      3
+     ]
+    },
+    "_archive_failure_kind_from_tags": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 291,
+     "lines": [
+      8,
+      8
+     ]
+    },
+    "_by_kind_digest": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 442,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "_count_by": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 318,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "_domain_from_url": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 305,
+     "lines": [
+      5,
+      7
+     ]
+    },
+    "_is_invalid_note_state_outcome": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 154,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_renamed": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 287,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_top_drivers": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 569,
+     "lines": [
+      12,
+      12
+     ]
+    },
+    "_top_n_by_count": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 279,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "build_degradation_summary": {
+     "branches": [
+      13,
+      14
+     ],
+     "line": 328,
+     "lines": [
+      35,
+      36
+     ]
+    },
+    "build_degradation_summary.top": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 398,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "classify_degradation_severity": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 138,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "single_run_reasons": {
+     "branches": [
+      16,
+      16
+     ],
+     "line": 232,
+     "lines": [
+      18,
+      18
+     ]
+    }
+   },
+   "lines": [
+    217,
+    221
+   ]
+  },
+  "src/influx/run_dedup.py": {
+   "branches": [
+    18,
+    20
+   ],
+   "functions": {
+    "_metric_source": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 81,
+     "lines": [
+      4,
+      5
+     ]
+    },
+    "_note_settled_for_profile": {
+     "branches": [
+      1,
+      2
+     ],
+     "line": 129,
+     "lines": [
+      4,
+      5
+     ]
+    },
+    "dedup_scored_candidates": {
+     "branches": [
+      14,
+      14
+     ],
+     "line": 138,
+     "lines": [
+      38,
+      38
+     ]
+    }
+   },
+   "lines": [
+    74,
+    76
+   ]
+  },
+  "src/influx/run_dispatch.py": {
+   "branches": [
+    28,
+    32
+   ],
+   "functions": {
+    "RunDispatcher.__init__": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 122,
+     "lines": [
+      7,
+      7
+     ]
+    },
+    "RunDispatcher._run_and_release": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 223,
+     "lines": [
+      11,
+      11
+     ]
+    },
+    "RunDispatcher._run_many_and_release": {
+     "branches": [
+      9,
+      12
+     ],
+     "line": 275,
+     "lines": [
+      16,
+      18
+     ]
+    },
+    "RunDispatcher._spawn_tracked": {
+     "branches": [
+      1,
+      2
+     ],
+     "line": 199,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "RunDispatcher.dispatch_all": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 166,
+     "lines": [
+      9,
+      9
+     ]
+    },
+    "RunDispatcher.dispatch_one": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 141,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "_log_task_completion": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 60,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "_log_task_completion._callback": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 71,
+     "lines": [
+      11,
+      11
+     ]
+    }
+   },
+   "lines": [
+    96,
+    98
+   ]
+  },
+  "src/influx/run_ledger.py": {
+   "branches": [
+    72,
+    84
+   ],
+   "functions": {
+    "RunLedger._append": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 642,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "RunLedger._consecutive_zero_check_with_fetch_runs": {
+     "branches": [
+      6,
+      8
+     ],
+     "line": 302,
+     "lines": [
+      11,
+      13
+     ]
+    },
+    "RunLedger._consecutive_zero_fetch_runs": {
+     "branches": [
+      8,
+      10
+     ],
+     "line": 263,
+     "lines": [
+      11,
+      13
+     ]
+    },
+    "RunLedger._consecutive_zero_ingestion_runs": {
+     "branches": [
+      7,
+      8
+     ],
+     "line": 230,
+     "lines": [
+      12,
+      13
+     ]
+    },
+    "RunLedger._duration_seconds": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 647,
+     "lines": [
+      5,
+      7
+     ]
+    },
+    "RunLedger._finish": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 564,
+     "lines": [
+      12,
+      12
+     ]
+    },
+    "RunLedger._finish_without_evidence": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 380,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "RunLedger._has_prior_non_zero_fetch": {
+     "branches": [
+      5,
+      6
+     ],
+     "line": 349,
+     "lines": [
+      6,
+      7
+     ]
+    },
+    "RunLedger._is_zero_fetch_entry": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 333,
+     "lines": [
+      6,
+      7
+     ]
+    },
+    "RunLedger._read_active": {
+     "branches": [
+      1,
+      2
+     ],
+     "line": 623,
+     "lines": [
+      6,
+      13
+     ]
+    },
+    "RunLedger._scheduled_stall_reasons": {
+     "branches": [
+      18,
+      18
+     ],
+     "line": 176,
+     "lines": [
+      23,
+      23
+     ]
+    },
+    "RunLedger._write_json_atomic": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 660,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "RunLedger.abandon_active": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 473,
+     "lines": [
+      9,
+      11
+     ]
+    },
+    "RunLedger.active_path": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 48,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "RunLedger.active_runs": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 464,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "RunLedger.complete": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 143,
+     "lines": [
+      9,
+      9
+     ]
+    },
+    "RunLedger.fail": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 367,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "RunLedger.last_by_profile": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 555,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "RunLedger.recent": {
+     "branches": [
+      5,
+      6
+     ],
+     "line": 525,
+     "lines": [
+      14,
+      21
+     ]
+    },
+    "RunLedger.record_unresolved_slug_collision": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 398,
+     "lines": [
+      5,
+      7
+     ]
+    },
+    "RunLedger.runs_path": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 44,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "RunLedger.skip": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 371,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "RunLedger.start": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 63,
+     "lines": [
+      8,
+      8
+     ]
+    },
+    "RunLedger.unresolved_slug_collisions": {
+     "branches": [
+      6,
+      8
+     ],
+     "line": 436,
+     "lines": [
+      13,
+      18
+     ]
+    },
+    "RunLedger.unresolved_slug_collisions_path": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 52,
+     "lines": [
+      1,
+      1
+     ]
+    }
+   },
+   "lines": [
+    219,
+    251
+   ]
+  },
+  "src/influx/run_service.py": {
+   "branches": [
+    28,
+    28
+   ],
+   "functions": {
+    "RunService._record_skip": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 466,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "RunService._skip_reason_for": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 449,
+     "lines": [
+      8,
+      8
+     ]
+    },
+    "RunService.execute": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 418,
+     "lines": [
+      9,
+      9
+     ]
+    },
+    "_bind_run_counters": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 101,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "_evidence_from": {
+     "branches": [
+      8,
+      8
+     ],
+     "line": 131,
+     "lines": [
+      11,
+      11
+     ]
+    },
+    "_log_completion": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 215,
+     "lines": [
+      10,
+      10
+     ]
+    },
+    "_read_run_counters": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 111,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_record_completion": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 196,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "ledger_lifecycle": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 278,
+     "lines": [
+      40,
+      40
+     ]
+    }
+   },
+   "lines": [
+    136,
+    136
+   ]
+  },
+  "src/influx/scheduler.py": {
+   "branches": [
+    27,
+    36
+   ],
+   "functions": {
+    "InfluxScheduler.__init__": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 177,
+     "lines": [
+      9,
+      9
+     ]
+    },
+    "InfluxScheduler._cron_dispatch": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 294,
+     "lines": [
+      9,
+      9
+     ]
+    },
+    "InfluxScheduler._fire_profile": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 403,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "InfluxScheduler._fire_tick": {
+     "branches": [
+      16,
+      16
+     ],
+     "line": 342,
+     "lines": [
+      20,
+      20
+     ]
+    },
+    "InfluxScheduler._inbox_dispatch": {
+     "branches": [
+      0,
+      2
+     ],
+     "line": 323,
+     "lines": [
+      0,
+      5
+     ]
+    },
+    "InfluxScheduler.jobs": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 224,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "InfluxScheduler.pause": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 269,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "InfluxScheduler.start": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 228,
+     "lines": [
+      7,
+      7
+     ]
+    },
+    "InfluxScheduler.stop": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 284,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_item_source": {
+     "branches": [
+      0,
+      6
+     ],
+     "line": 76,
+     "lines": [
+      0,
+      8
+     ]
+    },
+    "default_item_provider": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 95,
+     "lines": [
+      0,
+      2
+     ]
+    },
+    "run_profile": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 111,
+     "lines": [
+      10,
+      10
+     ]
+    }
+   },
+   "lines": [
+    98,
+    113
+   ]
+  },
+  "src/influx/schemas.py": {
+   "branches": [
+    33,
+    40
+   ],
+   "functions": {
+    "FilterResult.cap_tags": {
+     "branches": [
+      1,
+      2
+     ],
+     "line": 222,
+     "lines": [
+      2,
+      3
+     ]
+    },
+    "Tier3Extraction.check_non_empty": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 189,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "Tier3Extraction.trim_and_truncate": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 155,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "_cap_list_length": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 71,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "_check_non_empty": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 103,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "_harden_for_openai_strict": {
+     "branches": [
+      20,
+      26
+     ],
+     "line": 259,
+     "lines": [
+      24,
+      27
+     ]
+    },
+    "_trim_and_truncate": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 53,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "openai_strict_response_format": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 305,
+     "lines": [
+      3,
+      3
+     ]
+    }
+   },
+   "lines": [
+    94,
+    98
+   ]
+  },
+  "src/influx/service.py": {
+   "branches": [
+    15,
+    16
+   ],
+   "functions": {
+    "InfluxService.__init__": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 244,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "InfluxService.app": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 253,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "InfluxService.config": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 258,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "InfluxService.coordinator": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 270,
+     "lines": [
+      0,
+      1
+     ]
+    },
+    "InfluxService.lifespan": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 350,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "InfluxService.probe_loop": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 266,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "InfluxService.scheduler": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 262,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "InfluxService.start": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 273,
+     "lines": [
+      16,
+      16
+     ]
+    },
+    "InfluxService.stop": {
+     "branches": [
+      8,
+      8
+     ],
+     "line": 301,
+     "lines": [
+      19,
+      19
+     ]
+    },
+    "_is_loopback": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 70,
+     "lines": [
+      3,
+      10
+     ]
+    },
+    "create_app": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 99,
+     "lines": [
+      27,
+      27
+     ]
+    },
+    "create_app._close_lithos_probe_client": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 154,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "create_app._list_lithos_tools": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 138,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "create_app._scheduled_tick_provider_factory": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 186,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "post_run_webhook_hook": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 363,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "resolve_bind_address": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 54,
+     "lines": [
+      7,
+      7
+     ]
+    },
+    "validate_bind_host": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 85,
+     "lines": [
+      2,
+      2
+     ]
+    }
+   },
+   "lines": [
+    147,
+    155
+   ]
+  },
+  "src/influx/slugs.py": {
+   "branches": [
+    0,
+    0
+   ],
+   "functions": {
+    "is_valid_slug": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 36,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "slugify_feed_name": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 16,
+     "lines": [
+      7,
+      7
+     ]
+    }
+   },
+   "lines": [
+    15,
+    15
+   ]
+  },
+  "src/influx/source.py": {
+   "branches": [
+    21,
+    22
+   ],
+   "functions": {
+    "Source.acquire": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 173,
+     "lines": [
+      0,
+      0
+     ]
+    },
+    "Source.archive_download_identity": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 181,
+     "lines": [
+      0,
+      0
+     ]
+    },
+    "Source.fetch_candidates": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 165,
+     "lines": [
+      0,
+      0
+     ]
+    },
+    "find_note_tag": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 219,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "note_source_url": {
+     "branches": [
+      5,
+      6
+     ],
+     "line": 227,
+     "lines": [
+      9,
+      9
+     ]
+    },
+    "note_tags": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 213,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "year_month_from_created_at": {
+     "branches": [
+      10,
+      10
+     ],
+     "line": 272,
+     "lines": [
+      16,
+      16
+     ]
+    },
+    "year_month_from_note_path": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 255,
+     "lines": [
+      5,
+      7
+     ]
+    }
+   },
+   "lines": [
+    83,
+    85
+   ]
+  },
+  "src/influx/source_kind.py": {
+   "branches": [
+    8,
+    8
+   ],
+   "functions": {
+    "classify_source_kind": {
+     "branches": [
+      8,
+      8
+     ],
+     "line": 91,
+     "lines": [
+      12,
+      14
+     ]
+    }
+   },
+   "lines": [
+    21,
+    23
+   ]
+  },
+  "src/influx/sources/__init__.py": {
+   "branches": [
+    12,
+    22
+   ],
+   "functions": {
+    "FetchCache.__init__": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 41,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "FetchCache._resolved_value": {
+     "branches": [
+      0,
+      6
+     ],
+     "line": 51,
+     "lines": [
+      0,
+      8
+     ]
+    },
+    "FetchCache.begin_fire": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 134,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "FetchCache.clear": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 130,
+     "lines": [
+      0,
+      1
+     ]
+    },
+    "FetchCache.end_fire": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 140,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "FetchCache.get": {
+     "branches": [
+      0,
+      2
+     ],
+     "line": 70,
+     "lines": [
+      0,
+      3
+     ]
+    },
+    "FetchCache.get_or_fetch": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 85,
+     "lines": [
+      18,
+      18
+     ]
+    },
+    "FetchCache.has": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 61,
+     "lines": [
+      5,
+      6
+     ]
+    },
+    "FetchCache.keys": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 126,
+     "lines": [
+      0,
+      1
+     ]
+    },
+    "FetchCache.put": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 81,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "make_item_provider": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 148,
+     "lines": [
+      7,
+      7
+     ]
+    },
+    "make_item_provider.provider": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 195,
+     "lines": [
+      3,
+      3
+     ]
+    }
+   },
+   "lines": [
+    65,
+    79
+   ]
+  },
+  "src/influx/sources/arxiv.py": {
+   "branches": [
+    147,
+    164
+   ],
+   "functions": {
+    "ArxivSource.__init__": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1453,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "ArxivSource.acquire": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 1596,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "ArxivSource.archive_download_identity": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 1628,
+     "lines": [
+      10,
+      10
+     ]
+    },
+    "ArxivSource.fetch_candidates": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 1462,
+     "lines": [
+      31,
+      31
+     ]
+    },
+    "ArxivSource.fetch_candidates._do_fetch": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1492,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "BackfillRange.days": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 243,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_apply_min_interval": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 541,
+     "lines": [
+      10,
+      10
+     ]
+    },
+    "_arxiv_429_delay": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 484,
+     "lines": [
+      9,
+      9
+     ]
+    },
+    "_arxiv_cooldown_snapshot": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 623,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "_classify_arxiv_429": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 180,
+     "lines": [
+      7,
+      7
+     ]
+    },
+    "_extract_arxiv_429_classification": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 159,
+     "lines": [
+      6,
+      7
+     ]
+    },
+    "_extract_arxiv_id": {
+     "branches": [
+      7,
+      8
+     ],
+     "line": 327,
+     "lines": [
+      10,
+      10
+     ]
+    },
+    "_fetch_arxiv_items": {
+     "branches": [
+      8,
+      8
+     ],
+     "line": 1675,
+     "lines": [
+      23,
+      26
+     ]
+    },
+    "_fetch_with_retry": {
+     "branches": [
+      23,
+      24
+     ],
+     "line": 852,
+     "lines": [
+      57,
+      59
+     ]
+    },
+    "_filter_by_lookback": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 395,
+     "lines": [
+      6,
+      7
+     ]
+    },
+    "_header_value": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 455,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "_make_arxiv_tier2_extractor": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1403,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "_make_arxiv_tier2_extractor._extractor": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1413,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "_parse_atom": {
+     "branches": [
+      9,
+      14
+     ],
+     "line": 349,
+     "lines": [
+      23,
+      27
+     ]
+    },
+    "_parse_retry_after_seconds": {
+     "branches": [
+      3,
+      6
+     ],
+     "line": 464,
+     "lines": [
+      13,
+      16
+     ]
+    },
+    "_record_429_final_failure": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 674,
+     "lines": [
+      13,
+      13
+     ]
+    },
+    "_record_arxiv_fetch_success": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 707,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "_reset_arxiv_cooldown_for_tests": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 608,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "_reset_fetch_pacing_for_tests": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 530,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "_should_skip_for_cooldown": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 637,
+     "lines": [
+      15,
+      15
+     ]
+    },
+    "_sleep": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 450,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_warn_if_release_is_stale": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 427,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "_year_month_from_arxiv_id": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 1431,
+     "lines": [
+      7,
+      7
+     ]
+    },
+    "build_arxiv_note_item": {
+     "branches": [
+      29,
+      30
+     ],
+     "line": 1074,
+     "lines": [
+      66,
+      69
+     ]
+    },
+    "build_query_url": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 278,
+     "lines": [
+      9,
+      9
+     ]
+    },
+    "fetch_arxiv": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 736,
+     "lines": [
+      8,
+      11
+     ]
+    },
+    "fetch_arxiv_entry": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 819,
+     "lines": [
+      8,
+      8
+     ]
+    },
+    "make_arxiv_item_provider": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1776,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "make_arxiv_item_provider.provider": {
+     "branches": [
+      5,
+      6
+     ],
+     "line": 1819,
+     "lines": [
+      16,
+      18
+     ]
+    },
+    "make_arxiv_item_provider.provider._acquire": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1880,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "resolve_backfill_range": {
+     "branches": [
+      5,
+      6
+     ],
+     "line": 248,
+     "lines": [
+      10,
+      11
+     ]
+    }
+   },
+   "lines": [
+    491,
+    514
+   ]
+  },
+  "src/influx/sources/inbox.py": {
+   "branches": [
+    21,
+    24
+   ],
+   "functions": {
+    "_fetch_entry_or_none": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 247,
+     "lines": [
+      8,
+      8
+     ]
+    },
+    "acquire_inbox_arxiv": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 184,
+     "lines": [
+      17,
+      17
+     ]
+    },
+    "acquire_inbox_bytes": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 93,
+     "lines": [
+      28,
+      30
+     ]
+    },
+    "acquire_inbox_pdf": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 263,
+     "lines": [
+      18,
+      18
+     ]
+    },
+    "build_inbox_note_item": {
+     "branches": [
+      13,
+      16
+     ],
+     "line": 335,
+     "lines": [
+      27,
+      30
+     ]
+    }
+   },
+   "lines": [
+    137,
+    142
+   ]
+  },
+  "src/influx/sources/note_builder.py": {
+   "branches": [
+    10,
+    10
+   ],
+   "functions": {
+    "append_cascade_outcome_tags": {
+     "branches": [
+      10,
+      10
+     ],
+     "line": 31,
+     "lines": [
+      8,
+      8
+     ]
+    },
+    "profile_item_dict": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 102,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "render_note_content": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 62,
+     "lines": [
+      2,
+      2
+     ]
+    }
+   },
+   "lines": [
+    17,
+    17
+   ]
+  },
+  "src/influx/sources/rss.py": {
+   "branches": [
+    74,
+    80
+   ],
+   "functions": {
+    "RssSource.__init__": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 802,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "RssSource.acquire": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 889,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "RssSource.archive_download_identity": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 917,
+     "lines": [
+      14,
+      14
+     ]
+    },
+    "RssSource.fetch_candidates": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 811,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "RssSource.fetch_feed_candidates": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 834,
+     "lines": [
+      8,
+      8
+     ]
+    },
+    "_fetch_rss_feed": {
+     "branches": [
+      8,
+      8
+     ],
+     "line": 1089,
+     "lines": [
+      16,
+      16
+     ]
+    },
+    "_fetch_rss_feed._fetch_bytes": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 1148,
+     "lines": [
+      16,
+      16
+     ]
+    },
+    "_parse_published": {
+     "branches": [
+      2,
+      4
+     ],
+     "line": 336,
+     "lines": [
+      5,
+      8
+     ]
+    },
+    "_record_rss_fetch_success": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 200,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "_record_rss_timeout": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 176,
+     "lines": [
+      13,
+      13
+     ]
+    },
+    "_reset_rss_cooldown_for_tests": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 127,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "_rss_cooldown_snapshot": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 137,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "_rss_filter_id": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 741,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_rss_item_id_from_note": {
+     "branches": [
+      5,
+      6
+     ],
+     "line": 755,
+     "lines": [
+      10,
+      10
+     ]
+    },
+    "_should_skip_rss_for_cooldown": {
+     "branches": [
+      6,
+      6
+     ],
+     "line": 146,
+     "lines": [
+      14,
+      14
+     ]
+    },
+    "build_rss_note_item": {
+     "branches": [
+      21,
+      22
+     ],
+     "line": 362,
+     "lines": [
+      60,
+      61
+     ]
+    },
+    "make_rss_item_provider": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 978,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "make_rss_item_provider.provider": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 1010,
+     "lines": [
+      16,
+      18
+     ]
+    },
+    "make_rss_item_provider.provider._acquire": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 1057,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "parse_feed": {
+     "branches": [
+      5,
+      6
+     ],
+     "line": 228,
+     "lines": [
+      18,
+      20
+     ]
+    }
+   },
+   "lines": [
+    286,
+    294
+   ]
+  },
+  "src/influx/storage.py": {
+   "branches": [
+    35,
+    40
+   ],
+   "functions": {
+    "_domain_from_url": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 710,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "_persist_archive_body": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 445,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_reject_unsafe_id": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 58,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "_write_archive_bytes": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 398,
+     "lines": [
+      8,
+      8
+     ]
+    },
+    "archive_bytes": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 471,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "build_archive_path": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 67,
+     "lines": [
+      12,
+      13
+     ]
+    },
+    "download_archive": {
+     "branches": [
+      14,
+      16
+     ],
+     "line": 192,
+     "lines": [
+      34,
+      34
+     ]
+    },
+    "download_archive_autodetect": {
+     "branches": [
+      10,
+      12
+     ],
+     "line": 541,
+     "lines": [
+      29,
+      34
+     ]
+    },
+    "resolve_within_root": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 510,
+     "lines": [
+      8,
+      8
+     ]
+    }
+   },
+   "lines": [
+    135,
+    141
+   ]
+  },
+  "src/influx/telemetry.py": {
+   "branches": [
+    67,
+    98
+   ],
+   "functions": {
+    "InfluxMeter.__init__": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 803,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "InfluxMeter.counter": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 831,
+     "lines": [
+      8,
+      8
+     ]
+    },
+    "InfluxMeter.enabled": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 828,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "InfluxMeter.histogram": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 863,
+     "lines": [
+      8,
+      8
+     ]
+    },
+    "InfluxMeter.resource": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 818,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "InfluxMeter.up_down_counter": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 846,
+     "lines": [
+      8,
+      8
+     ]
+    },
+    "InfluxTracer.__init__": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 657,
+     "lines": [
+      2,
+      2
+     ]
+    },
+    "InfluxTracer.enabled": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 662,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "InfluxTracer.span": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 666,
+     "lines": [
+      7,
+      7
+     ]
+    },
+    "SpanWrapper.__init__": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 606,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "SpanWrapper.set_attribute": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 609,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "SpanWrapper.set_attributes": {
+     "branches": [
+      1,
+      4
+     ],
+     "line": 612,
+     "lines": [
+      2,
+      4
+     ]
+    },
+    "_NoOpInstrument.add": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 635,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_NoOpInstrument.record": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 638,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_NoOpSpan.set_attribute": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 591,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_NoOpSpan.set_attributes": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 594,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_build_logger_provider": {
+     "branches": [
+      1,
+      12
+     ],
+     "line": 879,
+     "lines": [
+      2,
+      29
+     ]
+    },
+    "_build_meter": {
+     "branches": [
+      5,
+      10
+     ],
+     "line": 942,
+     "lines": [
+      14,
+      28
+     ]
+    },
+    "_build_resource_attributes": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 714,
+     "lines": [
+      7,
+      7
+     ]
+    },
+    "_build_tracer": {
+     "branches": [
+      8,
+      12
+     ],
+     "line": 732,
+     "lines": [
+      20,
+      28
+     ]
+    },
+    "_console_fallback_enabled": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 687,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_otel_enabled": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 567,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_otel_packages_available": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 572,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "_otlp_endpoint_configured": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 696,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "_parse_resource_attributes": {
+     "branches": [
+      5,
+      6
+     ],
+     "line": 701,
+     "lines": [
+      9,
+      9
+     ]
+    },
+    "get_meter": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 1026,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "get_tracer": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 1010,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "record_cache_hit": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 496,
+     "lines": [
+      5,
+      6
+     ]
+    },
+    "record_dedup_lookup_error": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 196,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "record_empty_source_write": {
+     "branches": [
+      2,
+      4
+     ],
+     "line": 419,
+     "lines": [
+      4,
+      6
+     ]
+    },
+    "record_fetched_items": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 279,
+     "lines": [
+      6,
+      6
+     ]
+    },
+    "record_filter_error": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 313,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "record_invalid_url_rejection": {
+     "branches": [
+      3,
+      4
+     ],
+     "line": 343,
+     "lines": [
+      5,
+      6
+     ]
+    },
+    "record_source_acquisition_error": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 107,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "record_source_cooldown_skip": {
+     "branches": [
+      1,
+      2
+     ],
+     "line": 149,
+     "lines": [
+      3,
+      4
+     ]
+    },
+    "record_source_retry": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 242,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "record_summary_thin_drop": {
+     "branches": [
+      2,
+      4
+     ],
+     "line": 379,
+     "lines": [
+      4,
+      6
+     ]
+    },
+    "record_tier3_fallback": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 459,
+     "lines": [
+      4,
+      4
+     ]
+    },
+    "record_write_outcome": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 542,
+     "lines": [
+      5,
+      5
+     ]
+    }
+   },
+   "lines": [
+    256,
+    314
+   ]
+  },
+  "src/influx/thin_summary.py": {
+   "branches": [
+    8,
+    8
+   ],
+   "functions": {
+    "_normalize_for_equality": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 111,
+     "lines": [
+      3,
+      3
+     ]
+    },
+    "is_thin_summary": {
+     "branches": [
+      8,
+      8
+     ],
+     "line": 126,
+     "lines": [
+      10,
+      10
+     ]
+    }
+   },
+   "lines": [
+    23,
+    23
+   ]
+  },
+  "src/influx/urls.py": {
+   "branches": [
+    33,
+    36
+   ],
+   "functions": {
+    "_classify_host": {
+     "branches": [
+      9,
+      10
+     ],
+     "line": 252,
+     "lines": [
+      14,
+      15
+     ]
+    },
+    "_filter_tracking_params": {
+     "branches": [
+      7,
+      8
+     ],
+     "line": 115,
+     "lines": [
+      10,
+      11
+     ]
+    },
+    "_is_tracking_param": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 30,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "arxiv_canonical_url": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 135,
+     "lines": [
+      1,
+      1
+     ]
+    },
+    "arxiv_id_from_submission_url": {
+     "branches": [
+      2,
+      2
+     ],
+     "line": 154,
+     "lines": [
+      5,
+      5
+     ]
+    },
+    "classify_article_url": {
+     "branches": [
+      10,
+      10
+     ],
+     "line": 193,
+     "lines": [
+      17,
+      21
+     ]
+    },
+    "normalise_url": {
+     "branches": [
+      4,
+      4
+     ],
+     "line": 42,
+     "lines": [
+      13,
+      13
+     ]
+    },
+    "safe_normalise_url": {
+     "branches": [
+      1,
+      2
+     ],
+     "line": 80,
+     "lines": [
+      3,
+      6
+     ]
+    },
+    "url_hash": {
+     "branches": [
+      0,
+      0
+     ],
+     "line": 100,
+     "lines": [
+      3,
+      3
+     ]
+    }
+   },
+   "lines": [
+    92,
+    101
+   ]
+  }
+ },
+ "format": 1,
+ "tests": "pytest (all of tests/)",
+ "tool": "coverage.py 7.13.5"
+}
