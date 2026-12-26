@@ -11,7 +11,7 @@ cost anything on later runs.
 
 Usage:
     python scripts/metrics_history.py [--format csv|mermaid] [--keys k1,k2,...]
-        [--limit N]
+                                      [--limit N]
 
 Keys are dotted paths into the snapshot; a list-valued path is summarized by
 appending ``.count`` (same convention as scripts/metrics_diff.py).
@@ -49,6 +49,10 @@ DEFAULT_KEYS = [
     "complexity.max",
     "seams.cross_module_private_refs",
     "seams.tests_private_imports",
+    "suppressions.type_ignores",
+    "suppressions.lint_suppressions",
+    "suppressions.no_cover_pragmas",
+    "suppressions.skipped_tests",
     "quality.branch_coverage.value",
     "quality.mutation.value",
 ]
