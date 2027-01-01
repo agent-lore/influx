@@ -38,7 +38,7 @@ def measurement() -> dict:
         "analyzer_version": kit_version(),
         "definitions": {
             "structure": 1,
-            "complexity": 1,
+            "complexity": 2,
             "suppressions": 1,
             "test_volume": 3,
         },

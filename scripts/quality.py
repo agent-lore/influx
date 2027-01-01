@@ -628,7 +628,8 @@ def _relieved(
     """Findings that got smaller, each with what the change added for it alone.
 
     A function's new helpers are the new functions only it calls, directly or
-    through another new helper. A module's are the new modules only it imports.
+    through another new helper, and the new ones defined inside it. A module's
+    are the new modules only it imports.
     """
 
     def root(name: str) -> str:
@@ -642,7 +643,7 @@ def _relieved(
     for change in changes:
         if change.get("status") not in ("resolved", "improved"):
             continue
-        target = change["target"]
+        target, nested = change["target"], 0
         if change["metric"] == "module_lines":
             own = [
                 name
@@ -651,14 +652,27 @@ def _relieved(
             ]
         else:
             own = [name for name in helpers if root(name) == target]
+            nested = sum(1 for name in own if helpers[name].get("nested"))
         if own:
-            row = rows.setdefault(
-                target, {"target": target, "findings": [], "added": own}
-            )
+            fresh = {"target": target, "findings": [], "added": own, "nested": nested}
+            row = rows.setdefault(target, fresh)
             row["findings"].append(
                 {k: change[k] for k in ("metric", "before", "after", "status")}
             )
     return [rows[target] for target in sorted(rows)]
+
+
+def _enclosing(name: str, stats: dict, functions: dict) -> str:
+    """The function ``name`` is defined inside ("": none). Nothing counts a
+    nested function's callers: it can be reached only from the one around it,
+    which is where its lines were before."""
+    module = stats.get("module", "")
+    outer = name.rpartition(".")[0]
+    while module and len(outer) > len(module):
+        if outer in functions:
+            return outer
+        outer = outer.rpartition(".")[0]
+    return ""
 
 
 def shape_changes(old: dict, new: dict, changes: list[dict] | None = None) -> dict:
@@ -689,6 +703,11 @@ def shape_changes(old: dict, new: dict, changes: list[dict] | None = None) -> di
     helpers = {
         name: stats for name, stats in added.items() if stats.get("callers") == 1
     }
+    enclosed = {
+        name: {"caller": outer, "nested": True}
+        for name, stats in added.items()
+        if (outer := _enclosing(name, stats, new["functions"]))
+    }
     modules = {n: s for n, s in added_to("modules").items() if s.get("importers") == 1}
     measured = [
         (stats["params"], name) for name, stats in added.items() if "params" in stats
@@ -717,7 +736,9 @@ def shape_changes(old: dict, new: dict, changes: list[dict] | None = None) -> di
             if measured
             else None
         ),
-        "relieved": _relieved(changes or [], helpers, modules),
+        "relieved": _relieved(
+            changes or [], dict(sorted((enclosed | helpers).items())), modules
+        ),
     }
 
 
@@ -1036,15 +1057,22 @@ def _relieved_line(row: dict) -> str:
         f"{f['metric']} went from {f['before']} to {f['after']}"
         for f in row["findings"]
     )
+    nested, where = row.get("nested", 0), "only from it"
     if any(f["metric"] == "module_lines" for f in row["findings"]):
         what = _counted(
             len(added), "new module is imported", "new modules are imported"
+        )
+    elif nested == len(added):
+        what, where = (
+            _counted(nested, "new function is", "new functions are"),
+            "defined inside it",
         )
     else:
         what = _counted(
             len(added), "new function is called", "new functions are called"
         )
-    return f"- {target}: {moved}, and {what} only from it: {_named(added)}."
+        where += " or defined inside it" if nested else ""
+    return f"- {target}: {moved}, and {what} {where}: {_named(added)}."
 
 
 def shape_guidance(shape: dict) -> list[str]:
@@ -1052,7 +1080,7 @@ def shape_guidance(shape: dict) -> list[str]:
     Empty when it added none."""
     helpers, forwarding = shape.get("single_caller", []), shape.get("forwarding", [])
     modules, relieved = shape.get("single_importer", []), shape.get("relieved", [])
-    if not (helpers or forwarding or modules):
+    if not (helpers or forwarding or modules or relieved):
         return []
     context = (
         "Context for review, never a finding: nothing here blocks, and no "
